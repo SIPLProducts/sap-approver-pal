@@ -381,7 +381,7 @@ function PriceMasterUpdatePage() {
         countLabel={`(${rows.length})`}
         rows={rows}
         loading={mutation.isPending}
-        showSelect
+        showSelect={editable}
         selectedKeys={selected}
         onSelectionChange={setSelected}
         rowKey={(_r: Row, i: number) => String(i)}
