@@ -175,6 +175,7 @@ function VehicleMasterPage() {
             configId={tonnageConfigId}
             inputs={{ vehicle_ton: "" }}
             codeField="DOMVALUE_L"
+            preserveOrder
             entityLabel="vehicle tonnage"
             placeholder="Select tonnage…"
             listClassName="max-h-64 overflow-y-auto [scrollbar-width:thin] [scrollbar-gutter:stable]"

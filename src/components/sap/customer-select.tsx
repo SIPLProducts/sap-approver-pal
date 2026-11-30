@@ -40,6 +40,8 @@ interface Props {
   codeField?: string;
   /** Response field that holds the option text (default NAME1). */
   textField?: string;
+  /** Show options in the exact order the API returned them (no sorting). */
+  preserveOrder?: boolean;
 }
 
 export interface CustomerOption {
@@ -54,6 +56,7 @@ export function extractCustomerOptions(
   resp: unknown,
   codeKeys: string[] = CODE_KEYS,
   textKeys: string[] = TEXT_KEYS,
+  preserveOrder = false,
 ): CustomerOption[] {
   let r: any = resp;
   for (let i = 0; i < 2 && typeof r === "string"; i++) {
@@ -95,9 +98,8 @@ export function extractCustomerOptions(
     }
     if (!map.has(code) || (text && !map.get(code))) map.set(code, text);
   }
-  return Array.from(map.entries())
-    .map(([code, text]) => ({ code, text }))
-    .sort((a, b) => a.code.localeCompare(b.code));
+  const list = Array.from(map.entries()).map(([code, text]) => ({ code, text }));
+  return preserveOrder ? list : list.sort((a, b) => a.code.localeCompare(b.code));
 }
 
 export function CustomerSelect({
@@ -114,6 +116,7 @@ export function CustomerSelect({
   codeField,
   textField,
   listClassName,
+  preserveOrder,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -167,6 +170,7 @@ export function CustomerSelect({
         payload,
         codeField ? [codeField, ...CODE_KEYS] : CODE_KEYS,
         textField ? [textField, ...TEXT_KEYS] : TEXT_KEYS,
+        preserveOrder,
       );
       if (!opts.length) {
         const msg = typeof payload === "string" && payload.trim() && !/^[\[{]/.test(payload.trim())
