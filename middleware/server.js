@@ -39,7 +39,7 @@ const APP_BASE_URL = (process.env.APP_BASE_URL || "").replace(/\/+$/, "");
 const MOCK_MODE = process.env.MIDDLEWARE_MOCK === "1";
 
 // Timeouts.
-const TIMEOUT_MS         = parseInt(process.env.SAP_REQUEST_TIMEOUT_MS || "120000", 10);
+const TIMEOUT_MS         = parseInt(process.env.SAP_REQUEST_TIMEOUT_MS || "300000", 10);
 const CONNECT_TIMEOUT_MS = parseInt(process.env.SAP_CONNECT_TIMEOUT_MS || "60000", 10);
 const HEADERS_TIMEOUT_MS = parseInt(process.env.SAP_HEADERS_TIMEOUT_MS || "60000", 10);
 const BODY_TIMEOUT_MS    = parseInt(process.env.SAP_BODY_TIMEOUT_MS    || "60000", 10);
@@ -662,7 +662,7 @@ app.post("/sap/invoke", requireSharedSecret, async (req, res) => {
     const fullBody = typeof result.data === "string"
       ? result.data
       : JSON.stringify(result.data);
-    console.log(`[/sap/invoke] sap status=${result.status} latency=${result.latency_ms}ms body=`, fullBody);
+    console.log(`[/sap/invoke] sap status=${result.status} latency=${result.latency_ms}ms body=`, clipLog(fullBody));
     await writeLog({
       configId,
       status: result.ok ? "ok" : "error",
@@ -699,10 +699,12 @@ app.post("/sap/raw-invoke", requireSharedSecret, async (req, res) => {
   if (!ref) return res.status(400).json({ ok: false, error: "configId or configName is required" });
 
   let cfgId = null;
+  const tReq = Date.now();
+  console.log(`[/sap/raw-invoke] request received ref=${ref}`);
   try {
     const cfg = await loadConfig(ref);
     cfgId = cfg.id;
-    console.log(`[/sap/raw-invoke] config name=${cfg.name} url=${cfg.endpoint_url} method=${cfg.http_method}`);
+    console.log(`[/sap/raw-invoke] config name=${cfg.name} url=${cfg.endpoint_url} method=${cfg.http_method} settings_loaded_in=${Date.now() - tReq}ms`);
     const result = await invokeSapRaw(cfg, inputs);
     await writeLog({
       configId: cfg.id,
@@ -710,9 +712,11 @@ app.post("/sap/raw-invoke", requireSharedSecret, async (req, res) => {
       latency_ms: result.latency_ms,
       message: `raw-invoke ${cfg.name}: ${result.status}`,
     });
-    return res.status(result.ok ? 200 : 502).json(result);
+    res.status(result.ok ? 200 : 502).json(result);
+    console.log(`[/sap/raw-invoke] reply sent name=${cfg.name} total=${Date.now() - tReq}ms`);
+    return;
   } catch (e) {
-    console.error("[/sap/raw-invoke] failed", e.message);
+    console.error(`[/sap/raw-invoke] failed after ${Date.now() - tReq}ms`, e.message);
     if (cfgId) {
       await writeLog({
         configId: cfgId,
@@ -751,7 +755,7 @@ function namedInvokeRoute(path, configName) {
       const fullBody = typeof result.data === "string"
         ? result.data
         : JSON.stringify(result.data);
-      console.log(`[${path}] sap status=${result.status} latency=${result.latency_ms}ms body=`, fullBody);
+      console.log(`[${path}] sap status=${result.status} latency=${result.latency_ms}ms body=`, clipLog(fullBody));
       await writeLog({
         configId: cfg.id,
         status: result.ok ? "ok" : "error",
@@ -784,6 +788,15 @@ function namedInvokeRoute(path, configName) {
   });
 }
 
+// Printing very large SAP bodies to a Windows console is slow enough to stall
+// the request, so bodies above this size are logged as a short preview only.
+const LOG_FULL_LIMIT = 20000;
+function clipLog(text) {
+  const t = typeof text === "string" ? text : String(text ?? "");
+  if (t.length <= LOG_FULL_LIMIT) return t;
+  return `${t.slice(0, 500)}… [truncated, ${t.length} chars total]`;
+}
+
 // Raw passthrough invoker — sends inputs verbatim as the SAP request body.
 // Used for write endpoints (e.g. Approve/Reject) where the caller has already
 // shaped the exact SAP payload and field mapping must NOT be applied.
@@ -797,16 +810,19 @@ async function invokeSapRaw(cfg, rawBody) {
     ...(await buildAuthHeaders(cfg)),
   };
   const body = JSON.stringify(rawBody);
-  console.log(`[raw-invoke] ${method} ${url} payload=`, body);
+  console.log(`[raw-invoke] ${method} ${url} payload=`, clipLog(body));
+  console.log(`[raw-invoke] SAP call started (timeout ${TIMEOUT_MS}ms)`);
   const t0 = Date.now();
   const res = await fetchWithTimeout(url, { method, headers, body });
-  const latency_ms = Date.now() - t0;
+  const headers_ms = Date.now() - t0;
   const contentType = res.headers.get("content-type") ?? "";
   const text = await res.text().catch(() => "");
+  const latency_ms = Date.now() - t0;
+  console.log(`[raw-invoke] SAP answered status=${res.status} headers_in=${headers_ms}ms body_in=${latency_ms}ms size=${Buffer.byteLength(text)} bytes`);
   // Full unmasked response log — the middleware never masks SAP responses.
   // Kept full-length (not sliced) so operators can verify the exact value SAP
   // returned (e.g. ZPASSWORD in the Forgot flow).
-  console.log(`[raw-invoke] ${method} ${url} status=${res.status} raw=`, text);
+  console.log(`[raw-invoke] ${method} ${url} status=${res.status} raw=`, clipLog(text));
   const parsedRaw = contentType.includes("application/json") || /^\s*[\[{]/.test(text)
     ? safeParseSapJson(text)
     : { value: text, repaired: false };
@@ -814,8 +830,11 @@ async function invokeSapRaw(cfg, rawBody) {
   if (parsedRaw.repaired) {
     console.log(`[raw-invoke] NOTE: SAP JSON was malformed and repaired (string-safe)`);
   }
-  console.log(`[raw-invoke] ${method} ${url} parsed=`,
-    typeof data === "string" ? data : JSON.stringify(data));
+  if (Array.isArray(data)) console.log(`[raw-invoke] rows=${data.length}`);
+  if (Buffer.byteLength(text) <= LOG_FULL_LIMIT) {
+    console.log(`[raw-invoke] ${method} ${url} parsed=`,
+      typeof data === "string" ? data : JSON.stringify(data));
+  }
 
   return { ok: res.ok, status: res.status, latency_ms, data };
 }

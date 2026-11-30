@@ -186,6 +186,9 @@ export const fetchPriceMaster = createServerFn({ method: "POST" })
 
     const text = await res.text().catch(() => "");
     const latency_ms = Date.now() - t0;
+    console.log(
+      `[imw-pmu-fetch] plants=${data.plants.length} customer=${customer || "-"} via=${proxied ? "middleware" : "direct"} status=${res.status} elapsed=${latency_ms}ms size=${text.length}`,
+    );
 
     if (!res.ok) {
       await supabaseAdmin.from("sap_api_sync_log").insert({
