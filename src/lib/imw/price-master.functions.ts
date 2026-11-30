@@ -55,6 +55,18 @@ function extractSapMsg(text: string): string | null {
   }
 }
 
+/** Plain-language message for middleware/tunnel failures (timeouts, offline tunnel). */
+function friendlyTransportMsg(text: string): string | null {
+  const t = text || "";
+  if (/timed out/i.test(t))
+    return "SAP took too long to respond. Try again with fewer plants selected.";
+  if (/ERR_NGROK_3200|endpoint .* is offline/i.test(t))
+    return "The SAP middleware is offline. Please start it and try again.";
+  if (/ERR_NGROK_\d+|ngrok gateway error/i.test(t))
+    return "The connection to the SAP middleware dropped. Please try again.";
+  return null;
+}
+
 function pickRows(payload: any): any[] {
   if (Array.isArray(payload)) return payload;
   if (payload && typeof payload === "object") {
@@ -169,7 +181,7 @@ export const fetchPriceMaster = createServerFn({ method: "POST" })
         latency_ms: Date.now() - t0,
         message: `imw-pmu-fetch network: ${errMsg}`,
       });
-      return fail(`Could not reach SAP. ${errMsg}.`);
+      return fail(friendlyTransportMsg(errMsg) ?? `Could not reach SAP. ${errMsg}.`);
     }
 
     const text = await res.text().catch(() => "");
@@ -182,7 +194,10 @@ export const fetchPriceMaster = createServerFn({ method: "POST" })
         latency_ms,
         message: `imw-pmu-fetch: ${res.status} ${text.slice(0, 500)}`,
       });
-      return fail(null, extractSapMsg(text) ?? `SAP returned ${res.status} ${res.statusText}`);
+      return fail(
+        null,
+        friendlyTransportMsg(text) ?? extractSapMsg(text) ?? `SAP returned ${res.status} ${res.statusText}`,
+      );
     }
 
     let json: any;
