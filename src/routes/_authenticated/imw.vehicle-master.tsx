@@ -13,7 +13,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useActiveContext } from "@/hooks/use-active-context";
-import { getVehicleMasterGetConfig, getVmChangeConfig, getVmDeleteConfig, getVmSaveConfig } from "@/lib/sap/customer.functions";
+import { getVehicleMasterGetConfig, getVmChangeConfig, getVmDeleteConfig, getVmSaveConfig, getVmF4Config } from "@/lib/sap/customer.functions";
+import { CustomerSelect } from "@/components/sap/customer-select";
 import { swalSapResponse } from "@/lib/mm/swal";
 import { extractSapMessage } from "@/lib/mm/sap-message";
 import { runSapApi } from "@/lib/sap/sap.functions";
@@ -107,6 +108,14 @@ function VehicleMasterPage() {
     },
   });
 
+  const getF4Cfg = useServerFn(getVmF4Config);
+  const f4CfgQuery = useQuery({
+    queryKey: ["vm-f4-config"],
+    queryFn: () => getF4Cfg(),
+    staleTime: 10 * 60 * 1000,
+  });
+  const tonnageConfigId = f4CfgQuery.data?.configId ?? null;
+
   const columns = useMemo<CloudscapeColumn<Row>[]>(() => {
     const show = (value: unknown) =>
       value === null || value === undefined || String(value).trim() === "" ? "—" : String(value);
@@ -155,11 +164,26 @@ function VehicleMasterPage() {
       editable("VEHICLENO", "Vehicle Number", 160, false, false),
       editable("VEHICLECAP", "Material Qty - RTO-CAPACITY (in Tons)", 240, true),
       editable("NETWT", "Material Net Weight * 90%", 200, true),
-      editable("VEH_CAP", "Vehicle Tonnage", 150, true),
+      {
+        id: "VEH_CAP",
+        header: "Vehicle Tonnage",
+        minWidth: 150,
+        cell: (row) => (
+          <CustomerSelect
+            value={String(row.VEH_CAP ?? "")}
+            onChange={(v) => updateRow(row, "VEH_CAP", v)}
+            configId={tonnageConfigId}
+            inputs={{ vehicle_ton: "" }}
+            codeField="DOMVALUE_L"
+            entityLabel="vehicle tonnage"
+            placeholder="Select tonnage…"
+          />
+        ),
+      },
       editable("VEH_TYPE", "Vehicle Type", 150),
       editable("TRANSPORT_NAME", "Transport Name", 200),
     ];
-  }, [executedCheck]);
+  }, [executedCheck, tonnageConfigId]);
 
 
   const getSaveCfg = useServerFn(getVmSaveConfig);

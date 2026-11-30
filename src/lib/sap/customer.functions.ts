@@ -751,3 +751,20 @@ export const getVmApprovalsRejectConfig = createServerFn({ method: "GET" })
     if (!data || !data.is_active) return { configId: null as string | null, userName };
     return { configId: data.id as string, userName };
   });
+
+/**
+ * Returns the id of the SAP API config named "VM_f4_API"
+ * (Vehicle Master – Vehicle Tonnage F4).
+ */
+export const getVmF4Config = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await supabaseAdmin
+      .from("sap_api_configs")
+      .select("id, is_active")
+      .ilike("name", "VM_f4_API")
+      .maybeSingle();
+    if (!data || !data.is_active) return { configId: null as string | null };
+    return { configId: data.id as string };
+  });
