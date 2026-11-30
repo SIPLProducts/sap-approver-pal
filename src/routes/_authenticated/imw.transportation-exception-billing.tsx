@@ -180,7 +180,7 @@ function TransportationExceptionBillingPage() {
         id: "KUNNR",
         header: "Customer",
         minWidth: 200,
-        cell: (row) => (
+        cell: (row) => !newRecord ? displayValue(row, "KUNNR") : (
           <CustomerSelect
             value={String(row.KUNNR ?? "")}
             onChange={(value) => updateRow(row, "KUNNR", value)}
@@ -196,7 +196,7 @@ function TransportationExceptionBillingPage() {
         id: "NAME1",
         header: "Customer Name",
         minWidth: 220,
-        cell: (row) => (
+        cell: (row) => !newRecord ? displayValue(row, "NAME1") : (
           <CustomerSelect
             value={String(row.NAME1 ?? "")}
             onChange={(value) => updateRow(row, "NAME1", value)}
@@ -254,7 +254,7 @@ function TransportationExceptionBillingPage() {
         cell: (row) => displayValue(row, "STATUS"),
       },
     ];
-  }, [custCfgQuery.data?.configId, custNameCfgQuery.data?.configId, plantCustCfgQuery.data?.configId, custBasedNameCfgQuery.data?.configId]);
+  }, [custCfgQuery.data?.configId, custNameCfgQuery.data?.configId, plantCustCfgQuery.data?.configId, custBasedNameCfgQuery.data?.configId, newRecord]);
 
   const visibleColumns = useMemo(
     () => newRecord ? columns.filter((column) => !["APPROV_BY", "UPDATE_BY", "STATUS"].includes(column.id)) : columns,
