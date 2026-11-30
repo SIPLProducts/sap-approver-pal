@@ -177,6 +177,7 @@ function VehicleMasterPage() {
             codeField="DOMVALUE_L"
             entityLabel="vehicle tonnage"
             placeholder="Select tonnage…"
+            listClassName="max-h-64 overflow-y-auto [scrollbar-width:thin] [scrollbar-gutter:stable]"
           />
         ),
       },

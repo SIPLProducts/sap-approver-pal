@@ -26,6 +26,7 @@ interface Props {
   onChange: (v: string) => void;
   plants?: string[];
   placeholder?: string;
+  listClassName?: string;
   /** Noun used in UI texts (default "customer"). */
   entityLabel?: string;
   disabled?: boolean;
@@ -112,6 +113,7 @@ export function CustomerSelect({
   inputs: inputsOverride,
   codeField,
   textField,
+  listClassName,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -270,7 +272,10 @@ export function CustomerSelect({
             value={search}
             onValueChange={setSearch}
           />
-          <CommandList className="max-h-[calc(60vh-3rem)]">
+          <CommandList
+            className={cn("max-h-[calc(60vh-3rem)]", listClassName)}
+            onWheel={(e) => e.stopPropagation()}
+          >
             {custQuery.isLoading ? (
               <div className="flex items-center justify-center gap-2 py-6 text-xs text-muted-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Fetching {entityLabel}s…
