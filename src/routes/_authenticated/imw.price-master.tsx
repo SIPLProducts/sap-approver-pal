@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/exec/page-header";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -36,6 +37,7 @@ import {
   type PriceMasterRow,
 } from "@/lib/imw/price-master.functions";
 import { formatAmount, formatSapDateDMY } from "@/lib/format";
+import { isPriceMasterCheck90Checked } from "@/lib/imw/price-master-display";
 
 
 export const Route = createFileRoute("/_authenticated/imw/price-master")({
@@ -51,6 +53,8 @@ export const Route = createFileRoute("/_authenticated/imw/price-master")({
         property: "og:description",
         content: "Display or update SAP price master records by plant and customer.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PriceMasterUpdatePage,
@@ -60,7 +64,7 @@ type Mode = "display" | "update";
 type Row = PriceMasterRow;
 
 /** SAP key → business label, in display order. */
-const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date" }[] = [
+const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date" | "checkbox" }[] = [
   { key: "WERKS", label: "Plant", kind: "text" },
   { key: "KUNNR", label: "Customer ID", kind: "text" },
   { key: "ZCUST_NAME", label: "Customer Name", kind: "text" },
@@ -99,6 +103,9 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
   { key: "TON30", label: "30 Ton", kind: "amount" },
   { key: "TON35", label: "35 Ton", kind: "amount" },
   { key: "PRICE_REMARKS", label: "Price Remarks", kind: "text" },
+  { key: "AVG_SELL", label: "Average Selling Rate", kind: "text" },
+  { key: "FIN_RATE", label: "Financial Base Rate", kind: "text" },
+  { key: "CHECK_90", label: "90% Exception Billing", kind: "checkbox" },
 ];
 
 const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
@@ -108,6 +115,15 @@ const EDITABLE_KEYS = new Set<string>(["PRICE", "PRICE_WB02", "PRICE_REMARKS"]);
 
 function renderCell(row: Row, def: (typeof COLUMN_DEFS)[number]) {
   const v = row?.[def.key];
+  if (def.kind === "checkbox") {
+    return (
+      <Checkbox
+        checked={isPriceMasterCheck90Checked(v)}
+        disabled
+        aria-label={def.label}
+      />
+    );
+  }
   if (v === null || v === undefined || String(v).trim() === "") return "—";
   const s = String(v).trim();
   if (def.kind === "date") return ZERO_DATES.has(s) ? "—" : formatSapDateDMY(s, "—");
