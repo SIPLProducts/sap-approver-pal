@@ -20,6 +20,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import {
+  buildPriceMasterApprovePayload,
+  buildPriceMasterRejectPayload,
+} from "./price-master-approvals-payload";
 
 const CONFIG_NAME = "PMUA_FETCH_API";
 
@@ -295,7 +299,7 @@ export const approvePriceMasterApprovals = createServerFn({ method: "POST" })
         .maybeSingle(),
     ]);
 
-    const inputs = { Approve: data.rows };
+    const inputs = buildPriceMasterApprovePayload(data.rows);
 
     const globalProxy =
       globalSettings?.connection_mode === "via_proxy" && !!globalSettings?.middleware_url;
@@ -441,7 +445,7 @@ export const rejectPriceMasterApprovals = createServerFn({ method: "POST" })
         .maybeSingle(),
     ]);
 
-    const inputs = { reject: data.rows };
+    const inputs = buildPriceMasterRejectPayload(data.rows);
 
     const globalProxy =
       globalSettings?.connection_mode === "via_proxy" && !!globalSettings?.middleware_url;
