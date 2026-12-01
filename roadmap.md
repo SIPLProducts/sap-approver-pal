@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Add AVG_SELL, FIN_RATE, and read-only CHECK_90 immediately after Price in Price Master Update Approvals, reusing the existing response flag helper without changing API contracts.
+- [ ] Verify the approvals columns and flag states against live SAP results — blocked: restored signed-in session redirects to login; eight display/payload tests pass and app build is OK.
+
 - [x] Add AVG_SELL, FIN_RATE, and CHECK_90 to Price Master Update payload and SAP request mappings; regenerate sync/check scripts and verify tests.
 - [ ] Verify the extended Update payload against live SAP — blocked: restored authorized session redirects to sign-in; eight payload/display tests pass and settings verified.
 

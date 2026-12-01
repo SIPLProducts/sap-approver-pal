@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/exec/page-header";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { PlantMultiSelect } from "@/components/sap/plant-multi-select";
@@ -28,6 +29,7 @@ import {
   type PriceMasterApprovalRow,
 } from "@/lib/imw/price-master-approvals.functions";
 import { formatAmount, formatSapDateDMY } from "@/lib/format";
+import { isPriceMasterCheck90Checked } from "@/lib/imw/price-master-display";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/imw/price-master-approvals")({
@@ -45,6 +47,8 @@ export const Route = createFileRoute("/_authenticated/imw/price-master-approvals
         content:
           "Review pending, approved and rejected price master update requests by plant, customer and date range.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: PriceMasterApprovalsPage,
@@ -54,13 +58,16 @@ type Status = "pending" | "approved" | "rejected";
 type Row = PriceMasterApprovalRow;
 
 /** SAP key → business label, in display order. */
-const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date" }[] = [
+const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date" | "checkbox" }[] = [
   { key: "WERKS", label: "Plant", kind: "text" },
   { key: "KUNNR", label: "Customer ID", kind: "text" },
   { key: "ZCUST_NAME", label: "Customer Name", kind: "text" },
   { key: "WST_TYPE", label: "Waste Type", kind: "text" },
   { key: "MATNR", label: "Material Number", kind: "text" },
   { key: "PRICE", label: "Price", kind: "amount" },
+  { key: "AVG_SELL", label: "Average Selling Rate", kind: "text" },
+  { key: "FIN_RATE", label: "Financial Base Rate", kind: "text" },
+  { key: "CHECK_90", label: "90% Exception Billing", kind: "checkbox" },
   { key: "ZCHECK", label: "Default", kind: "text" },
   { key: "ESCRO", label: "Escrow Chg", kind: "text" },
   { key: "TRIP", label: "Trip Chg", kind: "text" },
@@ -106,6 +113,15 @@ const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
 
 function renderCell(row: Row, def: (typeof COLUMN_DEFS)[number]) {
   const v = row?.[def.key];
+  if (def.kind === "checkbox") {
+    return (
+      <Checkbox
+        checked={isPriceMasterCheck90Checked(v)}
+        disabled
+        aria-label={def.label}
+      />
+    );
+  }
   if (v === null || v === undefined || String(v).trim() === "") return "—";
   const s = String(v).trim();
   if (def.kind === "date") return ZERO_DATES.has(s) ? "—" : formatSapDateDMY(s, "—");
