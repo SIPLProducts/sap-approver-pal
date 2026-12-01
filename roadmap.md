@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Add AVG_SELL, FIN_RATE, and CHECK_90 to Price Master Update payload and SAP request mappings; regenerate sync/check scripts and verify tests.
+- [ ] Verify the extended Update payload against live SAP — blocked: restored authorized session redirects to sign-in; eight payload/display tests pass and settings verified.
+
 - [x] Match Execute button icon and spacing on Average Selling Rate and Financial Year Base Rate to Transportation Exception Billing; verify Approvals already matches.
 - [x] Add Price Master AVG_SELL, FIN_RATE, and read-only CHECK_90 response columns with flag tests.
 - [x] Add the three IMW_PMU_FETCH_API response mappings and regenerate both SAP sync/check scripts.
