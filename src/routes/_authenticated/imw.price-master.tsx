@@ -71,6 +71,9 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
   { key: "WST_TYPE", label: "Waste Type", kind: "text" },
   { key: "MATNR", label: "Material Number", kind: "text" },
   { key: "PRICE", label: "Price", kind: "amount" },
+  { key: "AVG_SELL", label: "Average Selling Rate", kind: "text" },
+  { key: "FIN_RATE", label: "Financial Base Rate", kind: "text" },
+  { key: "CHECK_90", label: "90% Exception Billing", kind: "checkbox" },
   { key: "ZCHECK", label: "Default", kind: "text" },
   { key: "ESCRO", label: "Escrow Chg", kind: "text" },
   { key: "TRIP", label: "Trip Chg", kind: "text" },
@@ -103,9 +106,6 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
   { key: "TON30", label: "30 Ton", kind: "amount" },
   { key: "TON35", label: "35 Ton", kind: "amount" },
   { key: "PRICE_REMARKS", label: "Price Remarks", kind: "text" },
-  { key: "AVG_SELL", label: "Average Selling Rate", kind: "text" },
-  { key: "FIN_RATE", label: "Financial Base Rate", kind: "text" },
-  { key: "CHECK_90", label: "90% Exception Billing", kind: "checkbox" },
 ];
 
 const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
