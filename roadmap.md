@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Add editable REMARK to Distance Master results, Save/Change payloads, and SAP API Settings; regenerate sync/check scripts and verify focused tests.
+- [ ] Verify Distance Master Remark against live SAP results — blocked: the restored signed-in preview session redirects to login; three payload tests pass and typecheck is OK.
+
 - [x] Add AVG_SELL, FIN_RATE, and CHECK_90 to both Price Master Approve/Reject payloads and SAP request mappings; regenerate sync/check scripts and run focused tests (19 tests pass; six mappings verified; build OK).
 - [ ] Verify prepared approval requests through the signed-in screen without changing real SAP records — blocked: restored signed-in session redirects to login.
 

@@ -19,6 +19,10 @@ import { runSapApi } from "@/lib/sap/sap.functions";
 import { swalSapResponse } from "@/lib/mm/swal";
 import { extractSapMessage } from "@/lib/mm/sap-message";
 import {
+  buildDistanceMasterChangePayload,
+  buildDistanceMasterSavePayload,
+} from "@/lib/imw/distance-master-payload";
+import {
   CloudscapeApprovalTable,
   type CloudscapeColumn,
 } from "@/components/aws/cloudscape-approval-table";
@@ -159,6 +163,18 @@ function DistanceMasterPage() {
           />
         ),
       },
+      {
+        id: "REMARK",
+        header: "Remark",
+        minWidth: 200,
+        cell: (row) => (
+          <Input
+            value={String(row.REMARK ?? "")}
+            onChange={(event) => updateRow(row, "REMARK", event.target.value)}
+            className="h-8 min-w-[180px] text-xs"
+          />
+        ),
+      },
     ];
   }, [executedCheck, plantCustCfgQuery.data?.configId]);
 
@@ -207,23 +223,11 @@ function DistanceMasterPage() {
         });
         return;
       }
-      const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
-      const num = (v: unknown) => {
-        const n = Number(str(v).trim());
-        return Number.isFinite(n) ? n : 0;
-      };
       const selected = rows.filter((r) => selectedRowKeys.has(r.__dmRowKey));
       const response: any = await runApi({
         data: {
           configId: cfg.configId,
-          inputs: {
-            SAVE: selected.map((r) => ({
-              user_name: cfg.userName,
-              KUNNR: str(r.KUNNR),
-              WERKS: str(r.WERKS),
-              DISTANCE: num(r.DISTANCE),
-            })),
-          },
+          inputs: buildDistanceMasterSavePayload(selected, cfg.userName),
         },
       });
       const allOk = await showSapResult(response, "Saved");
@@ -248,24 +252,11 @@ function DistanceMasterPage() {
         });
         return;
       }
-      const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
-      const num = (v: unknown) => {
-        const n = Number(str(v).trim());
-        return Number.isFinite(n) ? n : 0;
-      };
       const selected = rows.filter((r) => selectedRowKeys.has(r.__dmRowKey));
       const response: any = await runApi({
         data: {
           configId: cfg.configId,
-          inputs: {
-            user_name: cfg.userName,
-            modify: selected.map((r) => ({
-              MANDT: str(r.MANDT),
-              KUNNR: str(r.KUNNR),
-              WERKS: str(r.WERKS),
-              DISTANCE: num(r.DISTANCE),
-            })),
-          },
+          inputs: buildDistanceMasterChangePayload(selected, cfg.userName),
         },
       });
       const allOk = await showSapResult(response, "Changed");

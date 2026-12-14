@@ -144,7 +144,7 @@ update public.sap_api_configs set description='ZNFA Release Get data API',module
 update public.sap_api_configs set description='ZNFA Save API',module='COMMON',endpoint_url='/mm_approve_mng/znfa_ter/znfa_ter?sap-client=300',http_method='PUT',auth_type='basic',middleware_url=NULL,proxy_secret_ref=NULL,api_type='fetch',auto_sync_enabled='f',schedule_cron=NULL,is_active='t',updated_at=now() where name='ZNFA_SAVE_API'; insert into public.sap_api_configs (name,description,module,endpoint_url,http_method,auth_type,middleware_url,proxy_secret_ref,api_type,auto_sync_enabled,schedule_cron,is_active) select 'ZNFA_SAVE_API','ZNFA Save API','COMMON','/mm_approve_mng/znfa_ter/znfa_ter?sap-client=300','PUT','basic',NULL,NULL,'fetch','f',NULL,'t' where not exists (select 1 from public.sap_api_configs where name='ZNFA_SAVE_API');
 
 -- ------------------------------------------------------------------------
--- 2/7 — request field mappings (1058) — replaced wholesale
+-- 2/7 — request field mappings (1060) — replaced wholesale
 -- ------------------------------------------------------------------------
 delete from public.sap_api_request_fields;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'approve.MANDT','column','','f','0' from (select id from public.sap_api_configs where name='90%_Approvals_API' order by id limit 1) c;
@@ -335,6 +335,7 @@ insert into public.sap_api_request_fields (config_id,field_name,source,default_v
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'modify[].KUNNR','column','','f','2' from (select id from public.sap_api_configs where name='DM_Change_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'modify[].WERKS','column','','f','3' from (select id from public.sap_api_configs where name='DM_Change_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'modify[].DISTANCE','column','','f','4' from (select id from public.sap_api_configs where name='DM_Change_API' order by id limit 1) c;
+insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'modify[].REMARK','column','','f','5' from (select id from public.sap_api_configs where name='DM_Change_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'user_name','column','','f','0' from (select id from public.sap_api_configs where name='DM_Delete_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'delete[].MANDT','column','','f','1' from (select id from public.sap_api_configs where name='DM_Delete_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'delete[].KUNNR','column','','f','2' from (select id from public.sap_api_configs where name='DM_Delete_API' order by id limit 1) c;
@@ -347,6 +348,7 @@ insert into public.sap_api_request_fields (config_id,field_name,source,default_v
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'SAVE[].KUNNR','column','','f','1' from (select id from public.sap_api_configs where name='DM_SAVE_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'SAVE[].WERKS','column','','f','2' from (select id from public.sap_api_configs where name='DM_SAVE_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'SAVE[].DISTANCE','column','','f','3' from (select id from public.sap_api_configs where name='DM_SAVE_API' order by id limit 1) c;
+insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'SAVE[].REMARK','column','','f','4' from (select id from public.sap_api_configs where name='DM_SAVE_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'EDIT.ROLE','column','','t','0' from (select id from public.sap_api_configs where name='Edit_Role' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'EDIT.ROLE_DES','column','','t','1' from (select id from public.sap_api_configs where name='Edit_Role' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'EDIT.ACTIVITY[].ACTIVITY','column','','t','2' from (select id from public.sap_api_configs where name='Edit_Role' order by id limit 1) c;
@@ -1207,7 +1209,7 @@ insert into public.sap_api_request_fields (config_id,field_name,source,default_v
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'RATINGS[].RATE','column','','f','15' from (select id from public.sap_api_configs where name='ZNFA_SAVE_API' order by id limit 1) c;
 
 -- ------------------------------------------------------------------------
--- 3/7 — response field mappings (1110) — replaced wholesale
+-- 3/7 — response field mappings (1111) — replaced wholesale
 -- ------------------------------------------------------------------------
 delete from public.sap_api_response_fields;
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].TYPE','','type','','0' from (select id from public.sap_api_configs where name='90%_Approvals_API' order by id limit 1) c;
@@ -1388,6 +1390,7 @@ insert into public.sap_api_response_fields (config_id,field_name,target_table,ta
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].KUNNR','','kunnr','','1' from (select id from public.sap_api_configs where name='DM_GET_API' order by id limit 1) c;
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].WERKS','','werks','','2' from (select id from public.sap_api_configs where name='DM_GET_API' order by id limit 1) c;
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].DISTANCE','','distance','','3' from (select id from public.sap_api_configs where name='DM_GET_API' order by id limit 1) c;
+insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].REMARK','','remark','','4' from (select id from public.sap_api_configs where name='DM_GET_API' order by id limit 1) c;
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].TYPE','','type','','0' from (select id from public.sap_api_configs where name='DM_SAVE_API' order by id limit 1) c;
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'[].MESSAGE','','message','','1' from (select id from public.sap_api_configs where name='DM_SAVE_API' order by id limit 1) c;
 insert into public.sap_api_response_fields (config_id,field_name,target_table,target_column,transform_expr,sort_order) select c.id,'STATUS','','status','','0' from (select id from public.sap_api_configs where name='Edit_Role' order by id limit 1) c;
