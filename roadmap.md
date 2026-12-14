@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Move the Remark column immediately after Approver in Distance Master Approvals and keep Distance values on a single line.
+- [ ] Verify the new column order and single-line Distance in the signed-in screen — blocked: the restored preview session redirects to login.
+
 - [x] Add REMARK to Distance Master Approvals results, Approve/Reject payloads, and SAP API Settings; regenerate sync/check scripts and verify focused tests (7 tests pass; build OK).
 - [ ] Verify Distance Master Approvals Remark against live SAP results — blocked: requires a signed-in SAP session and safe approval test records; no real Approve/Reject requests were submitted.
 

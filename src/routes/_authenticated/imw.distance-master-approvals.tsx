@@ -21,7 +21,7 @@ import { CloudscapeApprovalTable, type CloudscapeColumn } from "@/components/aws
 
 type Row = Record<string, unknown> & { __rowKey: string };
 
-const RESPONSE_FIELDS = ["WERKS", "KUNNR", "DISTANCE", "REMARK", "UPDATED_BY", "APPROV_BY", "STATUS"];
+const RESPONSE_FIELDS = ["WERKS", "KUNNR", "DISTANCE", "UPDATED_BY", "APPROV_BY", "REMARK", "STATUS"];
 
 const HEADER_LABELS: Record<string, string> = {
   WERKS: "Plant",
