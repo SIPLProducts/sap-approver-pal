@@ -27,7 +27,7 @@ const HEADER_LABELS: Record<string, string> = {
   WERKS: "Plant",
   KUNNR: "Customer",
   DISTANCE: "Distance",
-  REMARK: "Remark",
+  REMARK: "Remarks",
   UPDATED_BY: "Updated Person",
   APPROV_BY: "Approver",
   STATUS: "Status",
@@ -245,6 +245,7 @@ function DistanceMasterApprovalsPage() {
         id: field,
         header: HEADER_LABELS[field] ?? field,
         minWidth: 120,
+        align: field === "DISTANCE" ? ("left" as const) : undefined,
         cell: (row: Row) => {
           const v = row[field];
           if (v === null || v === undefined || String(v).trim() === "") return "—";

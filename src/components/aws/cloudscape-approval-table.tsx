@@ -30,7 +30,7 @@ export type CloudscapeColumn<T> = {
   id: string;
   header: string;
   cell: (item: T) => ReactNode;
-  align?: "right";
+  align?: "right" | "left";
   minWidth?: number;
   sortingField?: keyof T | string;
 };
@@ -316,7 +316,7 @@ export function CloudscapeApprovalTable<T>({
                     )}
                     {allColumns.map((c) => {
                       const raw = c.cell(r);
-                      const decimal = isDecimalValue(raw);
+                      const decimal = c.align === "left" ? false : isDecimalValue(raw);
                       const right = c.align === "right" || decimal;
                       return (
                         <TableCell

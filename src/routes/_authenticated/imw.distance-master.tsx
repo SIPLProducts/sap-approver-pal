@@ -165,7 +165,7 @@ function DistanceMasterPage() {
       },
       {
         id: "REMARK",
-        header: "Remark",
+        header: "Remarks",
         minWidth: 200,
         cell: (row) => (
           <Input

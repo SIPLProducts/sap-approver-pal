@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Distance Master Approvals: Distance values on one line in the same position (left-aligned, no decimal right-shift); "Remark" header renamed to "Remarks" in both Distance Master and Distance Master Approvals. Verified live with plant 3601: headers show Remarks, Distance cells 27 / 50 / 104.2 / 145.2 all start at the same x with nowrap.
+- [x] Signed-in preview checks now work: restore the session, then set the `app.sessionActive` sessionStorage marker and a fresh `app.lastActivity` before opening a screen, and pick a plant in the F4 before Execute.
+
 - [x] Require every field on selected Vehicle Master New Record rows before Save; show per-row messages, highlight empty cells, skip the Save API (4 tests pass).
 - [ ] Verify the Save validation in the signed-in screen — blocked: the restored preview session redirects to login.
 
