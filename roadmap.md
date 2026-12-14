@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Add REMARK to Distance Master Approvals results, Approve/Reject payloads, and SAP API Settings; regenerate sync/check scripts and verify focused tests (7 tests pass; build OK).
+- [ ] Verify Distance Master Approvals Remark against live SAP results — blocked: requires a signed-in SAP session and safe approval test records; no real Approve/Reject requests were submitted.
+
 - [x] Add editable REMARK to Distance Master results, Save/Change payloads, and SAP API Settings; regenerate sync/check scripts and verify focused tests.
 - [ ] Verify Distance Master Remark against live SAP results — blocked: the restored signed-in preview session redirects to login; three payload tests pass and typecheck is OK.
 

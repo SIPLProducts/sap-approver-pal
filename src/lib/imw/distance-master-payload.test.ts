@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDistanceMasterApprovePayload,
   buildDistanceMasterChangePayload,
+  buildDistanceMasterRejectPayload,
   buildDistanceMasterSavePayload,
 } from "./distance-master-payload";
 
@@ -48,6 +50,73 @@ describe("Distance Master REMARK payloads", () => {
       WERKS: "",
       DISTANCE: 0,
       REMARK: "",
+    });
+  });
+});
+
+describe("Distance Master approval REMARK payloads", () => {
+  it("passes the selected row remark through DM_APPROVALS_APPROVE_API", () => {
+    expect(buildDistanceMasterApprovePayload({
+      MANDT: "300",
+      KUNNR: "000100001",
+      WERKS: "3601",
+      DISTANCE: "12.5",
+      UPDATED_BY: "CREATOR",
+      APPROV_BY: "ROWAPPROVER",
+      STATUS: "P",
+      REMARK: "Approve this selected row",
+    }, "SAPUSER")).toEqual({
+      approve: {
+        MANDT: "300",
+        KUNNR: "000100001",
+        WERKS: "3601",
+        DISTANCE: 12.5,
+        UPDATED_BY: "CREATOR",
+        APPROV_BY: "SAPUSER",
+        STATUS: "P",
+        REMARK: "Approve this selected row",
+      },
+    });
+  });
+
+  it("passes the selected row remark through DM_APPROVALS_REJECT_API", () => {
+    expect(buildDistanceMasterRejectPayload({
+      MANDT: "300",
+      KUNNR: "000100002",
+      WERKS: "3602",
+      DISTANCE: "8",
+      UPDATED_BY: "CREATOR2",
+      APPROV_BY: "ROWAPPROVER2",
+      STATUS: "P",
+      REMARK: "Reject this selected row",
+    }, "SAPUSER")).toEqual({
+      Reject: {
+        MANDT: "300",
+        KUNNR: "000100002",
+        WERKS: "3602",
+        DISTANCE: 8,
+        UPDATED_BY: "CREATOR2",
+        APPROV_BY: "SAPUSER",
+        STATUS: "P",
+        REMARK: "Reject this selected row",
+      },
+    });
+  });
+
+  it("sends an empty remark when the selected row value is missing or null", () => {
+    expect(buildDistanceMasterApprovePayload({ REMARK: null }, "SAPUSER").approve.REMARK).toBe("");
+    expect(buildDistanceMasterRejectPayload({}, "SAPUSER").Reject.REMARK).toBe("");
+  });
+
+  it("preserves comma-formatted distance conversion and the approver fallback", () => {
+    const row = { DISTANCE: "1,234.50", APPROV_BY: "ROWAPPROVER" };
+    expect(buildDistanceMasterApprovePayload(row, "").approve).toMatchObject({
+      DISTANCE: 1234.5,
+      APPROV_BY: "ROWAPPROVER",
+    });
+    expect(buildDistanceMasterRejectPayload(row, "").Reject).toMatchObject({
+      DISTANCE: 1234.5,
+      APPROV_BY: "ROWAPPROVER",
     });
   });
 });

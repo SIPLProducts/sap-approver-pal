@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useActiveContext } from "@/hooks/use-active-context";
 import { getDmApprovalsGetConfig, getDmApprovalsApproveConfig, getDmApprovalsRejectConfig } from "@/lib/sap/customer.functions";
+import { buildDistanceMasterApprovePayload, buildDistanceMasterRejectPayload } from "@/lib/imw/distance-master-payload";
 import { runSapApi } from "@/lib/sap/sap.functions";
 import { extractSapMessage } from "@/lib/mm/sap-message";
 import { swalConfirm, swalSapResponse } from "@/lib/mm/swal";
@@ -20,12 +21,13 @@ import { CloudscapeApprovalTable, type CloudscapeColumn } from "@/components/aws
 
 type Row = Record<string, unknown> & { __rowKey: string };
 
-const RESPONSE_FIELDS = ["WERKS", "KUNNR", "DISTANCE", "UPDATED_BY", "APPROV_BY", "STATUS"];
+const RESPONSE_FIELDS = ["WERKS", "KUNNR", "DISTANCE", "REMARK", "UPDATED_BY", "APPROV_BY", "STATUS"];
 
 const HEADER_LABELS: Record<string, string> = {
   WERKS: "Plant",
   KUNNR: "Customer",
   DISTANCE: "Distance",
+  REMARK: "Remark",
   UPDATED_BY: "Updated Person",
   APPROV_BY: "Approver",
   STATUS: "Status",
@@ -153,21 +155,10 @@ function DistanceMasterApprovalsPage() {
       const results: { message: string; ok: boolean }[] = [];
       for (const row of picked) {
         try {
-          const distance = Number(String(row.DISTANCE ?? "").replace(/,/g, "").trim());
           const response = await runApi({
             data: {
               configId: cfg.configId,
-              inputs: {
-                approve: {
-                  MANDT: row.MANDT ?? "",
-                  KUNNR: row.KUNNR ?? "",
-                  WERKS: row.WERKS ?? "",
-                  DISTANCE: Number.isFinite(distance) ? distance : 0,
-                  UPDATED_BY: row.UPDATED_BY ?? "",
-                  APPROV_BY: cfg.userName || (row.APPROV_BY ?? ""),
-                  STATUS: row.STATUS ?? "",
-                },
-              },
+              inputs: buildDistanceMasterApprovePayload(row, cfg.userName),
             },
           });
           results.push(pickSapMessage(response));
@@ -204,21 +195,10 @@ function DistanceMasterApprovalsPage() {
       const results: { message: string; ok: boolean }[] = [];
       for (const row of picked) {
         try {
-          const distance = Number(String(row.DISTANCE ?? "").replace(/,/g, "").trim());
           const response = await runApi({
             data: {
               configId: cfg.configId,
-              inputs: {
-                Reject: {
-                  MANDT: row.MANDT ?? "",
-                  KUNNR: row.KUNNR ?? "",
-                  WERKS: row.WERKS ?? "",
-                  DISTANCE: Number.isFinite(distance) ? distance : 0,
-                  UPDATED_BY: row.UPDATED_BY ?? "",
-                  APPROV_BY: cfg.userName || (row.APPROV_BY ?? ""),
-                  STATUS: row.STATUS ?? "",
-                },
-              },
+              inputs: buildDistanceMasterRejectPayload(row, cfg.userName),
             },
           });
           results.push(pickSapMessage(response));
