@@ -16,6 +16,7 @@ import { useActiveContext } from "@/hooks/use-active-context";
 import { getVehicleMasterGetConfig, getVmChangeConfig, getVmDeleteConfig, getVmSaveConfig, getVmF4Config } from "@/lib/sap/customer.functions";
 import { CustomerSelect } from "@/components/sap/customer-select";
 import { swalSapResponse } from "@/lib/mm/swal";
+import { describeMissingVehicleFields, findMissingVehicleFields } from "@/lib/imw/vehicle-master-validation";
 import { extractSapMessage } from "@/lib/mm/sap-message";
 import { runSapApi } from "@/lib/sap/sap.functions";
 import {
@@ -65,6 +66,7 @@ function VehicleMasterPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [executedCheck, setExecutedCheck] = useState("");
   const [selectedRowKeys, setSelectedRowKeys] = useState<Set<string>>(() => new Set());
+  const [missingFields, setMissingFields] = useState<Set<string>>(() => new Set());
 
   const getCfg = useServerFn(getVehicleMasterGetConfig);
   const runApi = useServerFn(runSapApi);
@@ -125,10 +127,22 @@ function VehicleMasterPage() {
       minWidth,
       cell: (row) => show(row[id]),
     });
-    const updateRow = (row: Row, field: string, value: unknown) =>
+    const missingKey = (row: Row, field: string) => `${row.__vmRowKey}|${field}`;
+    const invalid = (row: Row, field: string) => (missingFields.has(missingKey(row, field)) ? "border-destructive" : "");
+    const updateRow = (row: Row, field: string, value: unknown) => {
       setRows((current) =>
         current.map((item) => (item.__vmRowKey === row.__vmRowKey ? { ...item, [field]: value } : item)),
       );
+      if (String(value ?? "").trim() !== "") {
+        setMissingFields((current) => {
+          const k = missingKey(row, field);
+          if (!current.has(k)) return current;
+          const next = new Set(current);
+          next.delete(k);
+          return next;
+        });
+      }
+    };
     const isNew = executedCheck === "X";
     const editable = (id: string, header: string, minWidth: number, numeric = false, always = true): CloudscapeColumn<Row> => ({
       id,
@@ -140,7 +154,7 @@ function VehicleMasterPage() {
             value={String(row[id] ?? "")}
             onChange={(event) => updateRow(row, id, event.target.value)}
             inputMode={numeric ? "decimal" : undefined}
-            className="h-8 min-w-[120px] text-xs"
+            className={`h-8 min-w-[120px] text-xs ${invalid(row, id)}`}
           />
         ),
     });
@@ -156,6 +170,7 @@ function VehicleMasterPage() {
                 onChange={(v) => updateRow(row, "WERKS", v[v.length - 1] ?? "")}
                 source="iwm-plant"
                 placeholder="Select plant…"
+                className={invalid(row, "WERKS")}
                 single
               />
             ),
@@ -178,6 +193,7 @@ function VehicleMasterPage() {
             preserveOrder
             entityLabel="vehicle tonnage"
             placeholder="Select tonnage…"
+            className={invalid(row, "VEH_CAP")}
             listClassName="max-h-64 overflow-y-auto [scrollbar-width:thin] [scrollbar-gutter:stable]"
           />
         ),
@@ -185,7 +201,7 @@ function VehicleMasterPage() {
       editable("VEH_TYPE", "Vehicle Type", 150),
       editable("TRANSPORT_NAME", "Transport Name", 200),
     ];
-  }, [executedCheck, tonnageConfigId]);
+  }, [executedCheck, tonnageConfigId, missingFields]);
 
 
   const getSaveCfg = useServerFn(getVmSaveConfig);
@@ -224,6 +240,21 @@ function VehicleMasterPage() {
 
   async function save() {
     if (selectedRowKeys.size === 0 || saving) return;
+    const positions = new Map(rows.map((r, i) => [r.__vmRowKey, i + 1]));
+    const missing = findMissingVehicleFields(
+      rows.filter((r) => selectedRowKeys.has(r.__vmRowKey)),
+      (r) => String(r["__vmRowKey"]),
+    ).map((entry) => ({ ...entry, position: positions.get(entry.rowKey) ?? entry.position }));
+    if (missing.length > 0) {
+      setMissingFields(new Set(missing.flatMap((m) => m.fields.map((f) => `${m.rowKey}|${f}`))));
+      await swalSapResponse({
+        title: "Required fields missing",
+        refLabel: "#",
+        results: missing.map((m) => ({ ref: "", message: describeMissingVehicleFields(m), ok: false })),
+      });
+      return;
+    }
+    setMissingFields(new Set());
     setSaving(true);
     try {
       const cfg = await getSaveCfg();
@@ -382,6 +413,7 @@ function VehicleMasterPage() {
     setExecutedCheck(newRecord ? "X" : "");
     setRows([]);
     setSelectedRowKeys(new Set());
+    setMissingFields(new Set());
     fetchMutation.mutate({
       configId,
       userName: cfgQuery.data?.userName ?? "",
@@ -397,6 +429,7 @@ function VehicleMasterPage() {
     setExecutedCheck("");
     setRows([]);
     setSelectedRowKeys(new Set());
+    setMissingFields(new Set());
   }
 
   return (

@@ -1,5 +1,8 @@
 # Task roadmap
 
+- [x] Require every field on selected Vehicle Master New Record rows before Save; show per-row messages, highlight empty cells, skip the Save API (4 tests pass).
+- [ ] Verify the Save validation in the signed-in screen — blocked: the restored preview session redirects to login.
+
 - [x] Move the Remark column immediately after Approver in Distance Master Approvals and keep Distance values on a single line.
 - [ ] Verify the new column order and single-line Distance in the signed-in screen — blocked: the restored preview session redirects to login.
 

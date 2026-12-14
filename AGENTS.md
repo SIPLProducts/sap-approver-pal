@@ -5,3 +5,4 @@
 - Price Master response-only flag interpretation lives in a browser-safe display helper, separate from SAP payload construction — why: status indicators must not alter update contracts or row selection.
 - Price Master update serialization lives in a pure payload helper — why: SAP field contracts can be tested without invoking authenticated server functions.
 - Price Master Approve/Reject payloads share a pure helper that preserves full SAP rows and ensures additional response fields are present — why: both contracts stay aligned without using Update serialization or display-checkbox state.
+- Vehicle Master New Record required-field validation lives in a pure helper (`src/lib/imw/vehicle-master-validation.ts`) and runs before any SAP Save call — why: incomplete rows must never reach SAP and the rule stays testable.
