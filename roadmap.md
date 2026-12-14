@@ -29,3 +29,6 @@
 - [x] Vehicle Master New Record: Material Qty / Net Weight start empty instead of 0
 - [x] Price Master Update mode: Inclusive, Lumsum, Manifest Qty editable
 - [ ] Live check of both changes on screen (needs signed-in session + SAP)
+
+- [x] Price Master Update Approvals: PREV_PRICE, STD_PRICE, PERCENT, CURR_PERCT, TYPE, APPROVE_BY columns + keys in PMUA_APPROVE_API / PMUA_REJECT_API payloads and settings
+- [ ] Live check with SAP data (needs signed-in session; no real Approve/Reject sent)

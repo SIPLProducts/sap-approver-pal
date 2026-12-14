@@ -1,3 +1,5 @@
+const NEW_BLANK = { PREV_PRICE: "", STD_PRICE: "", PERCENT: "", CURR_PERCT: "", TYPE: "", APPROVE_BY: "" };
+
 import { describe, expect, it } from "vitest";
 import {
   buildPriceMasterApprovePayload,
@@ -25,9 +27,25 @@ for (const action of actions) {
 
     it("includes all three keys as empty strings for missing or null values", () => {
       expect(action.rows([{}, { AVG_SELL: null, FIN_RATE: null, CHECK_90: null }])).toEqual([
-        { AVG_SELL: "", FIN_RATE: "", CHECK_90: "" },
-        { AVG_SELL: "", FIN_RATE: "", CHECK_90: "" },
+        { AVG_SELL: "", FIN_RATE: "", CHECK_90: "", ...NEW_BLANK },
+        { AVG_SELL: "", FIN_RATE: "", CHECK_90: "", ...NEW_BLANK },
       ]);
+    });
+
+    it("includes PREV_PRICE, STD_PRICE, PERCENT, CURR_PERCT, TYPE and APPROVE_BY with row values", () => {
+      const row = { PREV_PRICE: "1000.00", STD_PRICE: 1200, PERCENT: "20", CURR_PERCT: "5.5", TYPE: "A", APPROVE_BY: "SARVIINFO" };
+      expect(action.rows([row])[0]).toMatchObject(row);
+    });
+
+    it("sends the six new keys as empty strings when missing or null", () => {
+      expect(action.rows([{}])[0]).toMatchObject(NEW_BLANK);
+      expect(action.rows([{ PREV_PRICE: null, STD_PRICE: null, PERCENT: null, CURR_PERCT: null, TYPE: null, APPROVE_BY: null }])[0]).toMatchObject(NEW_BLANK);
+    });
+
+    it("keeps SAP's own Type casing without adding a duplicate TYPE key", () => {
+      const result: Record<string, unknown> = action.rows([{ Type: "B" }])[0];
+      expect(result["Type"]).toBe("B");
+      expect("TYPE" in result).toBe(false);
     });
 
     it("preserves existing fields, row order and remarks without mutating SAP rows", () => {
@@ -37,7 +55,7 @@ for (const action of actions) {
       ];
       const before = JSON.stringify(rows);
       const result = action.rows(rows);
-      expect(result).toEqual(rows);
+      expect(result).toEqual(rows.map((r) => ({ ...NEW_BLANK, ...r })));
       expect(result[0]).not.toBe(rows[0]);
       expect(JSON.stringify(rows)).toBe(before);
     });
@@ -46,6 +64,6 @@ for (const action of actions) {
 
 it("retains the exact Approve and reject array wrappers", () => {
   const row = { AVG_SELL: "10", FIN_RATE: "2", CHECK_90: "X" };
-  expect(buildPriceMasterApprovePayload([row])).toEqual({ Approve: [row] });
-  expect(buildPriceMasterRejectPayload([row])).toEqual({ reject: [row] });
+  expect(buildPriceMasterApprovePayload([row])).toEqual({ Approve: [{ ...row, ...NEW_BLANK }] });
+  expect(buildPriceMasterRejectPayload([row])).toEqual({ reject: [{ ...row, ...NEW_BLANK }] });
 });

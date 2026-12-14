@@ -68,6 +68,12 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
   { key: "AVG_SELL", label: "Average Selling Rate", kind: "text" },
   { key: "FIN_RATE", label: "Financial Base Rate", kind: "text" },
   { key: "CHECK_90", label: "90% Exception Billing", kind: "checkbox" },
+  { key: "PREV_PRICE", label: "Previous Price", kind: "amount" },
+  { key: "STD_PRICE", label: "Standard Price", kind: "amount" },
+  { key: "PERCENT", label: "Total Percentage", kind: "text" },
+  { key: "CURR_PERCT", label: "Current Percentage", kind: "text" },
+  { key: "TYPE", label: "Type", kind: "text" },
+  { key: "APPROVE_BY", label: "Approve By", kind: "text" },
   { key: "ZCHECK", label: "Default", kind: "text" },
   { key: "ESCRO", label: "Escrow Chg", kind: "text" },
   { key: "TRIP", label: "Trip Chg", kind: "text" },
@@ -112,7 +118,7 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
 const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
 
 function renderCell(row: Row, def: (typeof COLUMN_DEFS)[number]) {
-  const v = row?.[def.key];
+  const v = def.key === "TYPE" ? (row?.["TYPE"] ?? row?.["Type"]) : row?.[def.key];
   if (def.kind === "checkbox") {
     return (
       <Checkbox
