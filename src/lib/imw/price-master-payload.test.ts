@@ -29,3 +29,11 @@ describe("Price Master Update additional SAP fields", () => {
     expect(Object.keys(payload)).toHaveLength(41);
   });
 });
+describe("Price Master Update editable Inclusive, Lumsum and Manifest Qty", () => {
+  it("sends the edited values in the update payload", () => {
+    const payload = buildUpdateData({ INCLUSIVE: " X ", LUMSUMM: "Y", MF_QTY: "12.5" });
+    expect(payload["INCLUSIVE"]).toBe("X");
+    expect(payload["LUMSUMM"]).toBe("Y");
+    expect(payload["MF_QTY"]).toBe("12.5");
+  });
+});

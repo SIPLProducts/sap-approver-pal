@@ -17,6 +17,7 @@ import { getVehicleMasterGetConfig, getVmChangeConfig, getVmDeleteConfig, getVmS
 import { CustomerSelect } from "@/components/sap/customer-select";
 import { swalSapResponse } from "@/lib/mm/swal";
 import { describeMissingVehicleFields, findMissingVehicleFields } from "@/lib/imw/vehicle-master-validation";
+import { blankNewRecordZeros } from "@/lib/imw/vehicle-master-defaults";
 import { extractSapMessage } from "@/lib/mm/sap-message";
 import { runSapApi } from "@/lib/sap/sap.functions";
 import {
@@ -90,14 +91,15 @@ function VehicleMasterPage() {
           },
         },
       }),
-    onSuccess: (response) => {
+    onSuccess: (response, input) => {
       if (response?.ok === false) {
         setRows([]);
         toast.error(response.error || "Could not load vehicle master records.");
         return;
       }
+      const isNewRecordFetch = input.check === "X";
       const fetched = extractRows(response?.data ?? response).map((row, index) => ({
-        ...row,
+        ...(isNewRecordFetch ? blankNewRecordZeros(row) : row),
         __vmRowKey: String(index),
       }));
       setRows(fetched);

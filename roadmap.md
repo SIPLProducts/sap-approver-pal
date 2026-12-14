@@ -25,3 +25,7 @@
 - [x] Add Price Master AVG_SELL, FIN_RATE, and read-only CHECK_90 response columns with flag tests.
 - [x] Add the three IMW_PMU_FETCH_API response mappings and regenerate both SAP sync/check scripts.
 - [ ] Verify the table with live SAP data in Display/Update modes — blocked: restored authorized session returns to sign-in; flag tests and saved response settings verified.
+
+- [x] Vehicle Master New Record: Material Qty / Net Weight start empty instead of 0
+- [x] Price Master Update mode: Inclusive, Lumsum, Manifest Qty editable
+- [ ] Live check of both changes on screen (needs signed-in session + SAP)

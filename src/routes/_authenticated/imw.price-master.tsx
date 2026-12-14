@@ -110,8 +110,8 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
 
 const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
 
-type EditKey = "PRICE" | "PRICE_WB02" | "PRICE_REMARKS";
-const EDITABLE_KEYS = new Set<string>(["PRICE", "PRICE_WB02", "PRICE_REMARKS"]);
+type EditKey = "PRICE" | "PRICE_WB02" | "PRICE_REMARKS" | "INCLUSIVE" | "LUMSUMM" | "MF_QTY";
+const EDITABLE_KEYS = new Set<string>(["PRICE", "PRICE_WB02", "PRICE_REMARKS", "INCLUSIVE", "LUMSUMM", "MF_QTY"]);
 
 function renderCell(row: Row, def: (typeof COLUMN_DEFS)[number]) {
   const v = row?.[def.key];
@@ -139,7 +139,7 @@ function PriceMasterUpdatePage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [edits, setEdits] = useState<
-    Record<string, { PRICE?: string; PRICE_WB02?: string; PRICE_REMARKS?: string }>
+    Record<string, Partial<Record<EditKey, string>>>
   >({});
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -239,6 +239,7 @@ function PriceMasterUpdatePage() {
               edits[k]?.[def.key as EditKey] ??
               (raw === null || raw === undefined ? "" : String(raw).trim());
             const isRemarks = def.key === "PRICE_REMARKS";
+            const isFlag = def.key === "INCLUSIVE" || def.key === "LUMSUMM";
             return (
               <Input
                 value={current}
@@ -248,13 +249,15 @@ function PriceMasterUpdatePage() {
                     [k]: { ...prev[k], [def.key as EditKey]: e.target.value },
                   }))
                 }
-                inputMode={isRemarks ? undefined : "decimal"}
+                inputMode={isRemarks || isFlag ? undefined : "decimal"}
                 placeholder={def.label}
                 aria-label={def.label}
                 className={
                   isRemarks
                     ? "h-8 text-xs min-w-[180px]"
-                    : "h-8 text-xs min-w-[110px] text-right"
+                    : isFlag
+                      ? "h-8 text-xs min-w-[90px]"
+                      : "h-8 text-xs min-w-[110px] text-right"
                 }
               />
             );
