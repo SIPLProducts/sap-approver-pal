@@ -37,3 +37,65 @@ describe("Price Master Update editable Inclusive, Lumsum and Manifest Qty", () =
     expect(payload["MF_QTY"]).toBe("12.5");
   });
 });
+
+describe("Price Master Update additional editable columns", () => {
+  it("sends every newly edited value through the existing update serialization", () => {
+    const payload = buildUpdateData({
+      ESCRO: " 10.50 ",
+      TRIP: "20.25",
+      ZDEACTIVE: " X ",
+      ZKGS: "12.5",
+      MF_VALID_FROM: "01-01-2026",
+      MF_VALID_TO: "31-12-2026",
+      TRIP_PRICE: "125.50",
+      VALID_FROM: "01-02-2026",
+      VALID_TO: "28-02-2026",
+      ZZ_CA_DATE: "15-01-2026",
+      PRUEFLOS: "123",
+      SPE_HANDLING: "1.25",
+      EQP_HIRE: "2.50",
+      UNLOADING_LOAD: "3.75",
+      OTHERS: "4.00",
+      TON1: "11",
+      TON5: "15",
+      TON8: "18",
+      TON10: "20",
+      TON12: "22",
+      TON15: "25",
+      TON18: "28",
+      TON20: "30",
+      TON25: "35",
+      TON30: "40",
+      TON35: "45",
+    });
+
+    expect(payload).toMatchObject({
+      ESCRO: "10.50",
+      TRIP: "20.25",
+      ZDEACTIVE: "X",
+      ZKGS: "12.5",
+      MF_VALID_FROM: "01-01-2026",
+      MF_VALID_TO: "31-12-2026",
+      TRIP_PRICE: "125.50",
+      VALID_FROM: "01-02-2026",
+      VALID_TO: "28-02-2026",
+      ZZ_CA_DATE: "15-01-2026",
+      PRUEFLOS: 123,
+      SPE_HANDLING: "1.25",
+      EQP_HIRE: "2.50",
+      UNLOADING_LOAD: "3.75",
+      OTHERS: "4.00",
+      TON1: "11",
+      TON5: "15",
+      TON8: "18",
+      TON10: "20",
+      TON12: "22",
+      TON15: "25",
+      TON18: "28",
+      TON20: "30",
+      TON25: "35",
+      TON30: "40",
+      TON35: "45",
+    });
+  });
+});

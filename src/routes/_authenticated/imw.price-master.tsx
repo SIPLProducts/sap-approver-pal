@@ -110,8 +110,74 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
 
 const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
 
-type EditKey = "PRICE" | "PRICE_WB02" | "PRICE_REMARKS" | "INCLUSIVE" | "LUMSUMM" | "MF_QTY";
-const EDITABLE_KEYS = new Set<string>(["PRICE", "PRICE_WB02", "PRICE_REMARKS", "INCLUSIVE", "LUMSUMM", "MF_QTY"]);
+type EditKey =
+  | "PRICE"
+  | "PRICE_WB02"
+  | "PRICE_REMARKS"
+  | "INCLUSIVE"
+  | "LUMSUMM"
+  | "MF_QTY"
+  | "ESCRO"
+  | "TRIP"
+  | "ZDEACTIVE"
+  | "ZKGS"
+  | "MF_VALID_FROM"
+  | "MF_VALID_TO"
+  | "TRIP_PRICE"
+  | "VALID_FROM"
+  | "VALID_TO"
+  | "ZZ_CA_DATE"
+  | "PRUEFLOS"
+  | "SPE_HANDLING"
+  | "EQP_HIRE"
+  | "UNLOADING_LOAD"
+  | "OTHERS"
+  | "TON1"
+  | "TON5"
+  | "TON8"
+  | "TON10"
+  | "TON12"
+  | "TON15"
+  | "TON18"
+  | "TON20"
+  | "TON25"
+  | "TON30"
+  | "TON35";
+
+const EDITABLE_KEYS = new Set<string>([
+  "PRICE",
+  "PRICE_WB02",
+  "PRICE_REMARKS",
+  "INCLUSIVE",
+  "LUMSUMM",
+  "MF_QTY",
+  "ESCRO",
+  "TRIP",
+  "ZDEACTIVE",
+  "ZKGS",
+  "MF_VALID_FROM",
+  "MF_VALID_TO",
+  "TRIP_PRICE",
+  "VALID_FROM",
+  "VALID_TO",
+  "ZZ_CA_DATE",
+  "PRUEFLOS",
+  "SPE_HANDLING",
+  "EQP_HIRE",
+  "UNLOADING_LOAD",
+  "OTHERS",
+  "TON1",
+  "TON5",
+  "TON8",
+  "TON10",
+  "TON12",
+  "TON15",
+  "TON18",
+  "TON20",
+  "TON25",
+  "TON30",
+  "TON35",
+]);
 
 function renderCell(row: Row, def: (typeof COLUMN_DEFS)[number]) {
   const v = row?.[def.key];
@@ -239,7 +305,9 @@ function PriceMasterUpdatePage() {
               edits[k]?.[def.key as EditKey] ??
               (raw === null || raw === undefined ? "" : String(raw).trim());
             const isRemarks = def.key === "PRICE_REMARKS";
-            const isFlag = def.key === "INCLUSIVE" || def.key === "LUMSUMM";
+            const isFlag =
+              def.key === "INCLUSIVE" || def.key === "LUMSUMM" || def.key === "ZDEACTIVE";
+            const isDate = def.kind === "date";
             return (
               <Input
                 value={current}
@@ -249,7 +317,7 @@ function PriceMasterUpdatePage() {
                     [k]: { ...prev[k], [def.key as EditKey]: e.target.value },
                   }))
                 }
-                inputMode={isRemarks || isFlag ? undefined : "decimal"}
+                inputMode={isRemarks || isFlag || isDate ? undefined : "decimal"}
                 placeholder={def.label}
                 aria-label={def.label}
                 className={
