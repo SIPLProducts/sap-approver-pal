@@ -37,7 +37,11 @@ import {
   type PriceMasterRow,
 } from "@/lib/imw/price-master.functions";
 import { formatAmount, formatSapDateDMY } from "@/lib/format";
-import { isPriceMasterCheck90Checked } from "@/lib/imw/price-master-display";
+import {
+  fromPriceMasterDateInputValue,
+  isPriceMasterCheck90Checked,
+  toPriceMasterDateInputValue,
+} from "@/lib/imw/price-master-display";
 
 
 export const Route = createFileRoute("/_authenticated/imw/price-master")({
@@ -109,6 +113,13 @@ const COLUMN_DEFS: { key: string; label: string; kind: "text" | "amount" | "date
 ];
 
 const ZERO_DATES = new Set(["00000000", "0000-00-00", "0000000000", ""]);
+
+const DATE_PICKER_KEYS = new Set([
+  "MF_VALID_FROM",
+  "MF_VALID_TO",
+  "VALID_FROM",
+  "VALID_TO",
+]);
 
 type EditKey =
   | "PRICE"
@@ -308,15 +319,20 @@ function PriceMasterUpdatePage() {
             const isFlag =
               def.key === "INCLUSIVE" || def.key === "LUMSUMM" || def.key === "ZDEACTIVE";
             const isDate = def.kind === "date";
+            const isDatePicker = DATE_PICKER_KEYS.has(def.key);
             return (
               <Input
-                value={current}
-                onChange={(e) =>
+                type={isDatePicker ? "date" : "text"}
+                value={isDatePicker ? toPriceMasterDateInputValue(current) : current}
+                onChange={(e) => {
+                  const nextValue = isDatePicker
+                    ? fromPriceMasterDateInputValue(e.target.value)
+                    : e.target.value;
                   setEdits((prev) => ({
                     ...prev,
-                    [k]: { ...prev[k], [def.key as EditKey]: e.target.value },
-                  }))
-                }
+                    [k]: { ...prev[k], [def.key as EditKey]: nextValue },
+                  }));
+                }}
                 inputMode={isRemarks || isFlag || isDate ? undefined : "decimal"}
                 placeholder={def.label}
                 aria-label={def.label}

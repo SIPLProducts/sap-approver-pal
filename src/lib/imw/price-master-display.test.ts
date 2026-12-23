@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isPriceMasterCheck90Checked } from "./price-master-display";
+import {
+  fromPriceMasterDateInputValue,
+  isPriceMasterCheck90Checked,
+  toPriceMasterDateInputValue,
+} from "./price-master-display";
 
 describe("Price Master CHECK_90 response flag", () => {
   it("checks X case-insensitively", () => {
@@ -26,5 +30,26 @@ describe("Price Master CHECK_90 response flag", () => {
       true, false, true,
     ]);
     expect(rows.map((row) => row.CHECK_90)).toEqual(["X", "", "x"]);
+  });
+});
+describe("Price Master Update native date inputs", () => {
+  it("converts existing SAP date representations for the date input", () => {
+    expect(toPriceMasterDateInputValue("01-02-2026")).toBe("2026-02-01");
+    expect(toPriceMasterDateInputValue("01/02/2026")).toBe("2026-02-01");
+    expect(toPriceMasterDateInputValue("01.02.2026")).toBe("2026-02-01");
+    expect(toPriceMasterDateInputValue("20260201")).toBe("2026-02-01");
+    expect(toPriceMasterDateInputValue("2026-02-01")).toBe("2026-02-01");
+  });
+
+  it("keeps blank and SAP zero dates empty", () => {
+    expect(toPriceMasterDateInputValue("")).toBe("");
+    expect(toPriceMasterDateInputValue("00000000")).toBe("");
+    expect(toPriceMasterDateInputValue("0000-00-00")).toBe("");
+    expect(toPriceMasterDateInputValue(null)).toBe("");
+  });
+
+  it("stores picker selections in the existing DD-MM-YYYY update format", () => {
+    expect(fromPriceMasterDateInputValue("2026-02-01")).toBe("01-02-2026");
+    expect(fromPriceMasterDateInputValue("")).toBe("");
   });
 });

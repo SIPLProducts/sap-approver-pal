@@ -31,6 +31,7 @@ export type CloudscapeColumn<T> = {
   header: string;
   cell: (item: T) => ReactNode;
   align?: "right" | "left";
+  preserveRaw?: boolean;
   minWidth?: number;
   sortingField?: keyof T | string;
 };
@@ -327,7 +328,7 @@ export function CloudscapeApprovalTable<T>({
                             textAlign: right ? "right" : undefined,
                           }}
                         >
-                          {decimal ? formatAmount(raw as string | number) : raw}
+                          {decimal && !c.preserveRaw ? formatAmount(raw as string | number) : raw}
                         </TableCell>
                       );
                     })}

@@ -17,6 +17,7 @@ import { runSapApi } from "@/lib/sap/sap.functions";
 import { extractSapMessage } from "@/lib/mm/sap-message";
 import { swalConfirm, swalSapResponse } from "@/lib/mm/swal";
 import { CloudscapeApprovalTable, type CloudscapeColumn } from "@/components/aws/cloudscape-approval-table";
+import { rawVehicleApprovalQuantity } from "@/lib/imw/vehicle-master-display";
 
 type Row = Record<string, unknown> & { __rowKey: string };
 
@@ -281,13 +282,11 @@ function VehicleMasterApprovalsPage() {
         id: field,
         header: HEADER_LABELS[field] ?? field,
         minWidth: 120,
+        preserveRaw: NUMERIC_FIELDS.has(field),
         cell: (row: Row) => {
           const v = row[field];
+          if (NUMERIC_FIELDS.has(field)) return rawVehicleApprovalQuantity(v);
           if (v === null || v === undefined || String(v).trim() === "") return "—";
-          if (NUMERIC_FIELDS.has(field)) {
-            const n = Number(String(v).replace(/,/g, "").trim());
-            return Number.isFinite(n) ? String(n) : String(v);
-          }
           return String(v);
         },
       })),

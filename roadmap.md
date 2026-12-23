@@ -1,3 +1,6 @@
+- [x] Price Master Update: native date inputs for Manifest From/To and Valid From/To, preserving DD-MM-YYYY update values (focused conversion tests pass).
+- [x] Vehicle Master Approvals: display VEHICLECAP and NETWT exactly as returned, including trailing zeroes (raw-value and direct table-rendering tests pass).
+- [ ] Signed-in browser verification with simulated SAP responses — blocked: the test mock decodes as undefined; no real SAP Update/Approve/Reject was sent.
 # Task roadmap
 
 - [x] Distance Master Approvals: Distance values on one line in the same position (left-aligned, no decimal right-shift); "Remark" header renamed to "Remarks" in both Distance Master and Distance Master Approvals. Verified live with plant 3601: headers show Remarks, Distance cells 27 / 50 / 104.2 / 145.2 all start at the same x with nowrap.
