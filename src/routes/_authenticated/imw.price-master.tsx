@@ -119,6 +119,7 @@ const DATE_PICKER_KEYS = new Set([
   "MF_VALID_TO",
   "VALID_FROM",
   "VALID_TO",
+  "ZZ_CA_DATE",
 ]);
 
 type EditKey =
