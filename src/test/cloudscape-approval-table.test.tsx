@@ -34,3 +34,25 @@ describe("CloudscapeApprovalTable raw quantity display", () => {
     expect(html).toContain(">22.00</td>");
   });
 });
+
+describe("CloudscapeApprovalTable left-aligned quantity columns", () => {
+  it("keeps decimal and whole values on the same side of the column", () => {
+    const html = renderToStaticMarkup(
+      <CloudscapeApprovalTable<Row>
+        title="Vehicle Master"
+        rows={[row, { VEHICLECAP: "25", NETWT: "22.5" }]}
+        rowKey={(r) => r.VEHICLECAP}
+        columns={[
+          { id: "VEHICLECAP", header: "Material Qty", align: "left", preserveRaw: true, singleLine: true, cell: (r) => r.VEHICLECAP },
+          { id: "NETWT", header: "Net Weight", align: "left", preserveRaw: true, singleLine: true, cell: (r) => r.NETWT },
+        ]}
+      />,
+    );
+    expect(html).not.toContain("text-align:right");
+    for (const value of ["23.890", "25", "22.000", "22.5"]) expect(html).toContain(`>${value}</td>`);
+  });
+
+  it("still right-aligns decimal values in columns without the left option", () => {
+    expect(renderTable(true)).toContain("text-align:right");
+  });
+});

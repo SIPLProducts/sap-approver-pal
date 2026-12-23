@@ -282,6 +282,7 @@ function VehicleMasterApprovalsPage() {
         id: field,
         header: HEADER_LABELS[field] ?? field,
         minWidth: field === "VEHICLECAP" ? 300 : field === "NETWT" ? 230 : 120,
+        align: NUMERIC_FIELDS.has(field) ? ("left" as const) : undefined,
         preserveRaw: NUMERIC_FIELDS.has(field),
         singleLine: NUMERIC_FIELDS.has(field),
         cell: (row: Row) => {

@@ -1,3 +1,4 @@
+- [x] Vehicle Master Approvals: VEHICLECAP and NETWT values left-aligned under their headers (decimal and whole values no longer sit on opposite sides). Signed-in read-only Execute for plant 3601 verified all 26 rows on both pages at 1280px and 1154px; seven focused tests pass.
 - [x] Vehicle Master Approvals: explicit nowrap on both quantity headers and cells, with 300px/230px minimum widths. Signed-in read-only Execute verified all 26 live SAP rows across both pages at 1280px and 1154px: no wrapping, clipping within cells, or overlap; five focused tests pass.
 - [x] Verify Vehicle Master Approvals through signed-in Execute with live SAP responses — restored the preview account, selected plant 3601, and exercised Execute without Approve/Reject.
 - [x] Price Master Update: native date inputs for Manifest From/To and Valid From/To, preserving DD-MM-YYYY update values (focused conversion tests pass).
