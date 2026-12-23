@@ -268,7 +268,8 @@ function FinancialYearBaseRateApprovalsPage() {
       RESPONSE_FIELDS.map((field) => ({
         id: field,
         header: HEADER_LABELS[field] ?? field,
-        minWidth: field === "NAME1" ? 200 : 120,
+        minWidth: field === "NAME1" ? 200 : field === "FIN_RATE" ? 180 : 120,
+        singleLine: field === "FIN_RATE",
         cell: (row: Row) => {
           const v = row[field];
           return v === null || v === undefined || String(v).trim() === "" ? "—" : String(v);
