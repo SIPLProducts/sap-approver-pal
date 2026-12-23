@@ -263,7 +263,7 @@ export function CloudscapeApprovalTable<T>({
                   className="whitespace-nowrap text-xs h-12 px-4 py-3 bg-[var(--table-header-bg)] text-[var(--table-header-text)] font-bold border-b border-[var(--table-header-border)]"
                   style={{
                     minWidth: c.minWidth ?? 120,
-                    textAlign: c.align === "right" ? "right" : undefined,
+                    textAlign: c.align,
                     ...(c.singleLine ? { whiteSpace: "nowrap", wordBreak: "normal", overflowWrap: "normal" } : {}),
                   }}
                 >

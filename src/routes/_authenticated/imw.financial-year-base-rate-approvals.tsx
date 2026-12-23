@@ -269,6 +269,7 @@ function FinancialYearBaseRateApprovalsPage() {
         id: field,
         header: HEADER_LABELS[field] ?? field,
         minWidth: field === "NAME1" ? 200 : field === "FIN_RATE" ? 180 : 120,
+        align: field === "FIN_RATE" ? "left" : undefined,
         singleLine: field === "FIN_RATE",
         cell: (row: Row) => {
           const v = row[field];
