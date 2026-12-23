@@ -10,6 +10,7 @@ describe("Vehicle Master Approvals raw quantities", () => {
   it("does not round, group, or trim non-blank response values", () => {
     expect(rawVehicleApprovalQuantity("001.2300")).toBe("001.2300");
     expect(rawVehicleApprovalQuantity("1,234.500")).toBe("1,234.500");
+    expect(rawVehicleApprovalQuantity("123456789.1234567890")).toBe("123456789.1234567890");
   });
 
   it("keeps the existing blank fallback", () => {

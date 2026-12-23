@@ -283,6 +283,7 @@ function VehicleMasterApprovalsPage() {
         header: HEADER_LABELS[field] ?? field,
         minWidth: 120,
         preserveRaw: NUMERIC_FIELDS.has(field),
+        singleLine: NUMERIC_FIELDS.has(field),
         cell: (row: Row) => {
           const v = row[field];
           if (NUMERIC_FIELDS.has(field)) return rawVehicleApprovalQuantity(v);

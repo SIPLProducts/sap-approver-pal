@@ -1,3 +1,5 @@
+- [x] Vehicle Master Approvals: VEHICLECAP and NETWT explicitly retain complete single-line values; five focused tests pass and the actual table with application styles passes browser checks at 1280px, 1154px, and 600px without SAP writes.
+- [ ] Verify Vehicle Master Approvals through signed-in Execute with live SAP responses — blocked: no app account matches the requesting user; the isolated table was verified, not the authenticated Execute flow.
 - [x] Price Master Update: native date inputs for Manifest From/To and Valid From/To, preserving DD-MM-YYYY update values (focused conversion tests pass).
 - [x] Vehicle Master Approvals: display VEHICLECAP and NETWT exactly as returned, including trailing zeroes (raw-value and direct table-rendering tests pass).
 - [ ] Signed-in browser verification with simulated SAP responses — blocked: the test mock decodes as undefined; no real SAP Update/Approve/Reject was sent.
