@@ -1,7 +1,8 @@
-- [x] Vehicle Master Approvals: VEHICLECAP and NETWT explicitly retain complete single-line values; five focused tests pass and the actual table with application styles passes browser checks at 1280px, 1154px, and 600px without SAP writes.
-- [ ] Verify Vehicle Master Approvals through signed-in Execute with live SAP responses — blocked: no app account matches the requesting user; the isolated table was verified, not the authenticated Execute flow.
+- [x] Vehicle Master Approvals: explicit nowrap on both quantity headers and cells, with 300px/230px minimum widths. Signed-in read-only Execute verified all 26 live SAP rows across both pages at 1280px and 1154px: no wrapping, clipping within cells, or overlap; five focused tests pass.
+- [x] Verify Vehicle Master Approvals through signed-in Execute with live SAP responses — restored the preview account, selected plant 3601, and exercised Execute without Approve/Reject.
 - [x] Price Master Update: native date inputs for Manifest From/To and Valid From/To, preserving DD-MM-YYYY update values (focused conversion tests pass).
-- [x] Vehicle Master Approvals: display VEHICLECAP and NETWT exactly as returned, including trailing zeroes (raw-value and direct table-rendering tests pass).
+- [x] Vehicle Master Approvals: display complete received VEHICLECAP and NETWT without table rounding; string precision tests pass.
+- [ ] Confirm original SAP numeric literal precision — blocked: live Execute returns numeric 23.89/22, and original SAP text is only available on the external middleware host. No parser or approval payload changes made without confirming the raw values. The plan named the wrong parsing location: generic calls use middleware/server.js, not sap.functions.ts.
 - [ ] Signed-in browser verification with simulated SAP responses — blocked: the test mock decodes as undefined; no real SAP Update/Approve/Reject was sent.
 # Task roadmap
 
