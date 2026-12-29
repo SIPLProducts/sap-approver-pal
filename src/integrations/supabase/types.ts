@@ -24,6 +24,7 @@ export type Database = {
           target_id: string | null
           target_table: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -54,6 +55,7 @@ export type Database = {
           mime_type: string | null
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_id: string
@@ -108,6 +110,7 @@ export type Database = {
           updated_at: string
           vendor_name: string | null
         }
+        ComputedFields: never
         Insert: {
           business_unit?: string | null
           company_code?: string | null
@@ -173,6 +176,7 @@ export type Database = {
           unit_price: number | null
           uom: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           created_at?: string
@@ -220,6 +224,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -266,6 +271,7 @@ export type Database = {
           seq: number
           status: Database["public"]["Enums"]["step_status"]
         }
+        ComputedFields: never
         Insert: {
           assigned_user?: string | null
           comments?: string | null
@@ -310,6 +316,7 @@ export type Database = {
           min_value: number | null
           roles_in_order: Database["public"]["Enums"]["app_role"][]
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           business_unit?: string | null
@@ -344,6 +351,7 @@ export type Database = {
           document_id: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor?: string | null
@@ -383,6 +391,7 @@ export type Database = {
           tenant_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -427,6 +436,7 @@ export type Database = {
           updated_by: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           cc_recipients?: string[]
           enabled?: boolean
@@ -461,6 +471,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_password?: string | null
           id?: string
@@ -484,6 +495,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -533,6 +545,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_unit?: string | null
           company_code?: string | null
@@ -581,6 +594,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -611,6 +625,7 @@ export type Database = {
           id: string
           screen_key: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           allowed?: boolean
@@ -660,6 +675,7 @@ export type Database = {
           schedule_cron: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           api_type?: string
           auth_type?: string
@@ -705,21 +721,22 @@ export type Database = {
       sap_api_credentials: {
         Row: {
           config_id: string
-          extra_headers: Json
+          extra_headers: NonNullable<Json>
           password_encrypted: string | null
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           config_id: string
-          extra_headers?: Json
+          extra_headers?: NonNullable<Json>
           password_encrypted?: string | null
           updated_at?: string
           username?: string | null
         }
         Update: {
           config_id?: string
-          extra_headers?: Json
+          extra_headers?: NonNullable<Json>
           password_encrypted?: string | null
           updated_at?: string
           username?: string | null
@@ -744,6 +761,7 @@ export type Database = {
           sort_order: number
           source: string
         }
+        ComputedFields: never
         Insert: {
           config_id: string
           default_value?: string | null
@@ -782,6 +800,7 @@ export type Database = {
           target_table: string | null
           transform_expr: string | null
         }
+        ComputedFields: never
         Insert: {
           config_id: string
           field_name: string
@@ -820,6 +839,7 @@ export type Database = {
           run_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           config_id: string
           id?: string
@@ -855,6 +875,7 @@ export type Database = {
           sap_password: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           proxy_secret?: string | null
@@ -882,6 +903,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           connection_mode?: string
           deployment_mode?: string
@@ -917,6 +939,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -943,6 +966,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           assigned_by?: string | null
@@ -974,6 +998,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -996,6 +1021,7 @@ export type Database = {
           tenant_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
