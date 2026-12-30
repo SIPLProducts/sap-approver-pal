@@ -8,7 +8,7 @@ import {
 
 const actions = [
   { name: "PMUA_APPROVE_API", rows: (rows: Record<string, unknown>[]) => buildPriceMasterApprovePayload(rows, "SARVIINFO").Approve },
-  { name: "PMUA_REJECT_API", rows: (rows: Record<string, unknown>[]) => buildPriceMasterRejectPayload(rows).reject },
+  { name: "PMUA_REJECT_API", rows: (rows: Record<string, unknown>[]) => buildPriceMasterRejectPayload(rows, "SARVIINFO").reject },
 ];
 
 for (const action of actions) {
@@ -65,7 +65,7 @@ for (const action of actions) {
 it("retains the exact Approve and reject array wrappers", () => {
   const row = { AVG_SELL: "10", FIN_RATE: "2", CHECK_90: "X" };
   expect(buildPriceMasterApprovePayload([row], "SARVIINFO")).toEqual({ user_name: "SARVIINFO", Approve: [{ ...row, ...NEW_BLANK }] });
-  expect(buildPriceMasterRejectPayload([row])).toEqual({ reject: [{ ...row, ...NEW_BLANK }] });
+  expect(buildPriceMasterRejectPayload([row], "SARVIINFO")).toEqual({ user_name: "SARVIINFO", reject: [{ ...row, ...NEW_BLANK }] });
 });
 
 it("sends the signed-in SAP user at the top level, not a row's requester or approver", () => {
@@ -75,5 +75,16 @@ it("sends the signed-in SAP user at the top level, not a row's requester or appr
     expect(payload.user_name).toBe(userName);
     expect(payload.Approve[0]).toMatchObject(row);
     expect(payload.Approve[0]).not.toHaveProperty("user_name");
+  }
+});
+
+it("sends the signed-in SAP user at the top level of Reject without replacing row identities", () => {
+  const row = Object.freeze({ USER_ID2: "REQUESTER", USER_ID_APP: "OLD_APPROVER", PRICE: "143.00", PRICE_REMARKS: " rejection remark " });
+  for (const userName of ["SARVIINFO", "OTHER_LOGIN"]) {
+    const payload = JSON.parse(JSON.stringify(buildPriceMasterRejectPayload([row], userName)));
+    expect(payload.user_name).toBe(userName);
+    expect(payload.reject[0]).toMatchObject(row);
+    expect(payload.reject[0]).not.toHaveProperty("user_name");
+    expect(payload).not.toHaveProperty("Approve");
   }
 });

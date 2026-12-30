@@ -20,6 +20,6 @@ export function buildPriceMasterApprovePayload(rows: ReadonlyArray<Record<string
   return { user_name: userName, Approve: withApprovalFields(rows) };
 }
 
-export function buildPriceMasterRejectPayload(rows: ReadonlyArray<Record<string, unknown>>) {
-  return { reject: withApprovalFields(rows) };
+export function buildPriceMasterRejectPayload(rows: ReadonlyArray<Record<string, unknown>>, userName: string) {
+  return { user_name: userName, reject: withApprovalFields(rows) };
 }

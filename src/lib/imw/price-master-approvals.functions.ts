@@ -405,7 +405,7 @@ export const approvePriceMasterApprovals = createServerFn({ method: "POST" })
 
 /* ------------------------------------------------------------------ */
 /* Reject — PMUA_REJECT_API                                            */
-/* Payload: { "reject": [ { ...row as received from SAP... } ] }        */
+/* Payload: { "user_name": "<login SAP id>", "reject": [ ...rows ] }    */
 /* Response: [ { "TYPE": "S", "MESSAGE": "Rejected Sucessfully" } ]     */
 /* ------------------------------------------------------------------ */
 
@@ -425,8 +425,16 @@ export const rejectPriceMasterApprovals = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<PriceMasterRejectResponse> => {
+  .handler(async ({ data, context }): Promise<PriceMasterRejectResponse> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("sap_user_id")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const userName = (profile?.sap_user_id ?? "").trim();
+    if (!userName) throw new Error("Could not determine the signed-in SAP user.");
 
     const { data: cfg } = await supabaseAdmin
       .from("sap_api_configs")
@@ -453,7 +461,7 @@ export const rejectPriceMasterApprovals = createServerFn({ method: "POST" })
         .maybeSingle(),
     ]);
 
-    const inputs = buildPriceMasterRejectPayload(data.rows);
+    const inputs = buildPriceMasterRejectPayload(data.rows, userName);
 
     const globalProxy =
       globalSettings?.connection_mode === "via_proxy" && !!globalSettings?.middleware_url;

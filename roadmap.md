@@ -7,6 +7,8 @@
 - [ ] Signed-in browser verification with simulated SAP responses — blocked: the test mock decodes as undefined; no real SAP Update/Approve/Reject was sent.
 # Task roadmap
 
+- [x] Add signed-in SAP user_name to PMUA_REJECT_API; saved mapping verified, matching sync/check scripts regenerated with only the Reject mapping/count changes, and 19 focused payload tests pass. No real SAP Reject request sent; Quality/Production require deployment and sync.
+
 - [x] Add signed-in SAP user_name to PMUA_APPROVE_API only; SAP API Settings verified, matching sync/check scripts regenerated with only this mapping change, and 18 focused tests pass. No real SAP Approve request sent; Quality/Production still require deployment and sync.
 
 - [x] Distance Master Approvals: Distance values on one line in the same position (left-aligned, no decimal right-shift); "Remark" header renamed to "Remarks" in both Distance Master and Distance Master Approvals. Verified live with plant 3601: headers show Remarks, Distance cells 27 / 50 / 104.2 / 145.2 all start at the same x with nowrap.
