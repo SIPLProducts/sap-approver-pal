@@ -7,6 +7,8 @@
 - [ ] Signed-in browser verification with simulated SAP responses — blocked: the test mock decodes as undefined; no real SAP Update/Approve/Reject was sent.
 # Task roadmap
 
+- [x] Left-align Average Selling Rate Approvals AVG_RATE header and all rows with singleLine and 180px minimum width. Seven existing tests pass; all 30 fixture rows across two page-sized sets pass at 1280px, 1154px and 390px. Read-only Execute for plant 3601 returned no rows; no Approve/Reject submitted.
+
 - [x] Add signed-in SAP user_name to PMUA_REJECT_API; saved mapping verified, matching sync/check scripts regenerated with only the Reject mapping/count changes, and 19 focused payload tests pass. No real SAP Reject request sent; Quality/Production require deployment and sync.
 
 - [x] Add signed-in SAP user_name to PMUA_APPROVE_API only; SAP API Settings verified, matching sync/check scripts regenerated with only this mapping change, and 18 focused tests pass. No real SAP Approve request sent; Quality/Production still require deployment and sync.
