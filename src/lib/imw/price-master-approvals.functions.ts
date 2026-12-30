@@ -251,7 +251,7 @@ export const fetchPriceMasterApprovals = createServerFn({ method: "POST" })
 
 /* ------------------------------------------------------------------ */
 /* Approve — PMUA_APPROVE_API                                          */
-/* Payload: { "Approve": [ { ...row as received from SAP... } ] }       */
+/* Payload: { "user_name": "<login SAP id>", "Approve": [ ...rows ] }   */
 /* Response: [ { "TYPE": "S", "MESSAGE": "Approved Sucessfully" } ]     */
 /* ------------------------------------------------------------------ */
 
@@ -271,8 +271,16 @@ export const approvePriceMasterApprovals = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<PriceMasterApproveResponse> => {
+  .handler(async ({ data, context }): Promise<PriceMasterApproveResponse> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("sap_user_id")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const userName = (profile?.sap_user_id ?? "").trim();
+    if (!userName) throw new Error("Could not determine the signed-in SAP user.");
 
     const { data: cfg } = await supabaseAdmin
       .from("sap_api_configs")
@@ -299,7 +307,7 @@ export const approvePriceMasterApprovals = createServerFn({ method: "POST" })
         .maybeSingle(),
     ]);
 
-    const inputs = buildPriceMasterApprovePayload(data.rows);
+    const inputs = buildPriceMasterApprovePayload(data.rows, userName);
 
     const globalProxy =
       globalSettings?.connection_mode === "via_proxy" && !!globalSettings?.middleware_url;

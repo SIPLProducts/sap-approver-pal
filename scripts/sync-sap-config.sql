@@ -144,7 +144,7 @@ update public.sap_api_configs set description='ZNFA Release Get data API',module
 update public.sap_api_configs set description='ZNFA Save API',module='COMMON',endpoint_url='/mm_approve_mng/znfa_ter/znfa_ter?sap-client=300',http_method='PUT',auth_type='basic',middleware_url=NULL,proxy_secret_ref=NULL,api_type='fetch',auto_sync_enabled='f',schedule_cron=NULL,is_active='t',updated_at=now() where name='ZNFA_SAVE_API'; insert into public.sap_api_configs (name,description,module,endpoint_url,http_method,auth_type,middleware_url,proxy_secret_ref,api_type,auto_sync_enabled,schedule_cron,is_active) select 'ZNFA_SAVE_API','ZNFA Save API','COMMON','/mm_approve_mng/znfa_ter/znfa_ter?sap-client=300','PUT','basic',NULL,NULL,'fetch','f',NULL,'t' where not exists (select 1 from public.sap_api_configs where name='ZNFA_SAVE_API');
 
 -- ------------------------------------------------------------------------
--- 2/7 — request field mappings (1074) — replaced wholesale
+-- 2/7 — request field mappings (1075) — replaced wholesale
 -- ------------------------------------------------------------------------
 delete from public.sap_api_request_fields;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'approve.MANDT','column','','f','0' from (select id from public.sap_api_configs where name='90%_Approvals_API' order by id limit 1) c;
@@ -600,6 +600,7 @@ insert into public.sap_api_request_fields (config_id,field_name,source,default_v
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'DATA[].CMMT_ITEM_LONG','column','','f','47' from (select id from public.sap_api_configs where name='MIGO_POST_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'DATA[].LINE_ID','column','','f','48' from (select id from public.sap_api_configs where name='MIGO_POST_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'DATA[].UNLOAD_PT','column','','f','49' from (select id from public.sap_api_configs where name='MIGO_POST_API' order by id limit 1) c;
+insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'user_name','column','','t','-1' from (select id from public.sap_api_configs where name='PMUA_APPROVE_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'Approve[].WERKS','column','','f','0' from (select id from public.sap_api_configs where name='PMUA_APPROVE_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'Approve[].KUNNR','column','','f','1' from (select id from public.sap_api_configs where name='PMUA_APPROVE_API' order by id limit 1) c;
 insert into public.sap_api_request_fields (config_id,field_name,source,default_value,required,sort_order) select c.id,'Approve[].ZCUST_NAME','column','','f','2' from (select id from public.sap_api_configs where name='PMUA_APPROVE_API' order by id limit 1) c;
