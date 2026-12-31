@@ -1,5 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { buildUpdateData } from "./price-master-payload";
+import { buildPriceMasterFetchPayload, buildUpdateData } from "./price-master-payload";
+
+describe("Price Master Execute signed-in SAP user", () => {
+  it("adds the signed-in ID in Display while preserving existing fields", () => {
+    expect(buildPriceMasterFetchPayload({
+      plants: ["3601", "3801"], mode: "display", user_name: "OTHER", password: "ignored",
+    }, " SAP_LOGIN_A ")).toEqual({ get_data: {
+      user_id: "SAP_LOGIN_A", plant: [{ plant: "3601" }, { plant: "3801" }],
+      kunnr: [], R_DIS: "X", R_UPD: "", user_name: "", PASSWORD: "",
+    } });
+  });
+
+  it("adds the signed-in ID in Update without replacing the existing credentials or filters", () => {
+    expect(buildPriceMasterFetchPayload({
+      plants: ["3601"], customer: " 12345 ", mode: "update", user_name: " EXISTING ", password: " test-value ",
+    }, "SAP_LOGIN_B")).toEqual({ get_data: {
+      user_id: "SAP_LOGIN_B", plant: [{ plant: "3601" }], kunnr: [{ kunnr: "12345" }],
+      R_DIS: "", R_UPD: "X", user_name: "EXISTING", PASSWORD: " test-value ",
+    } });
+  });
+
+  it("stops a request when the signed-in SAP ID is unavailable", () => {
+    expect(() => buildPriceMasterFetchPayload({ plants: ["3601"], mode: "display" }, " "))
+      .toThrow("Could not determine the signed-in SAP user.");
+  });
+
+  it("preserves the new key in direct and raw middleware request bodies", () => {
+    const inputs = buildPriceMasterFetchPayload({ plants: ["3601"], mode: "display" }, "SAP_LOGIN_C");
+    const directBody = JSON.parse(JSON.stringify(inputs));
+    const proxyBody = JSON.parse(JSON.stringify({ configId: "test-config", inputs }));
+    expect(directBody.get_data.user_id).toBe("SAP_LOGIN_C");
+    expect(proxyBody.inputs).toEqual(directBody);
+    expect(directBody).not.toHaveProperty("user_id");
+  });
+});
 
 describe("Price Master Update additional SAP fields", () => {
   it("sends AVG_SELL from the selected row using existing serialization", () => {

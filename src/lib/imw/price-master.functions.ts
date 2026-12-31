@@ -4,6 +4,7 @@
  * Payload (sent verbatim):
  * {
  *   "get_data": {
+ *     "user_id": "<signed-in SAP user ID>",
  *     "plant": [{ "plant": "3601" }],
  *     "kunnr": [],
  *     "R_DIS": "X",
@@ -18,7 +19,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { buildUpdateData } from "./price-master-payload";
+import { buildPriceMasterFetchPayload, buildUpdateData } from "./price-master-payload";
 
 const CONFIG_NAME = "IMW_PMU_FETCH_API";
 
@@ -92,8 +93,16 @@ export const fetchPriceMaster = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<PriceMasterResponse> => {
+  .handler(async ({ data, context }): Promise<PriceMasterResponse> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile, error: profileError } = await context.supabase
+      .from("profiles")
+      .select("sap_user_id")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const sapUserId = (profile?.sap_user_id ?? "").trim();
+    if (profileError || !sapUserId) throw new Error("Could not determine the signed-in SAP user.");
 
     const { data: cfg } = await supabaseAdmin
       .from("sap_api_configs")
@@ -118,19 +127,9 @@ export const fetchPriceMaster = createServerFn({ method: "POST" })
         .maybeSingle(),
     ]);
 
-    const isUpdate = data.mode === "update";
     const customer = (data.customer ?? "").trim();
 
-    const inputs = {
-      get_data: {
-        plant: data.plants.map((p) => ({ plant: p })),
-        kunnr: customer ? [{ kunnr: customer }] : [],
-        R_DIS: isUpdate ? "" : "X",
-        R_UPD: isUpdate ? "X" : "",
-        user_name: isUpdate ? (data.user_name ?? "").trim() : "",
-        PASSWORD: isUpdate ? (data.password ?? "") : "",
-      },
-    };
+    const inputs = buildPriceMasterFetchPayload(data, sapUserId);
 
     const globalProxy =
       globalSettings?.connection_mode === "via_proxy" && !!globalSettings?.middleware_url;

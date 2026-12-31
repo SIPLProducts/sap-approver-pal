@@ -1,3 +1,28 @@
+/** Execute contract; existing mode-dependent inputs stay unchanged. */
+export function buildPriceMasterFetchPayload(data: {
+  plants: string[];
+  customer?: string;
+  mode: "display" | "update";
+  user_name?: string;
+  password?: string;
+}, sapUserId: string) {
+  const userId = sapUserId.trim();
+  if (!userId) throw new Error("Could not determine the signed-in SAP user.");
+  const isUpdate = data.mode === "update";
+  const customer = (data.customer ?? "").trim();
+  return {
+    get_data: {
+      user_id: userId,
+      plant: data.plants.map((p) => ({ plant: p })),
+      kunnr: customer ? [{ kunnr: customer }] : [],
+      R_DIS: isUpdate ? "" : "X",
+      R_UPD: isUpdate ? "X" : "",
+      user_name: isUpdate ? (data.user_name ?? "").trim() : "",
+      PASSWORD: isUpdate ? (data.password ?? "") : "",
+    },
+  };
+}
+
 /** Update contract only; response display flags and row selection stay separate. */
 const UPDATE_FIELDS = [
   "WERKS", "KUNNR", "ZCUST_NAME", "WST_TYPE", "MATNR", "PRICE",
