@@ -19,7 +19,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { buildPriceMasterFetchPayload, buildUpdateData } from "./price-master-payload";
+import { buildPriceMasterFetchPayload, buildPriceMasterUpdatePayload } from "./price-master-payload";
 
 const CONFIG_NAME = "IMW_PMU_FETCH_API";
 
@@ -275,8 +275,16 @@ export const updatePriceMaster = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }): Promise<{ results: PriceMasterUpdateResult[] }> => {
+  .handler(async ({ data, context }): Promise<{ results: PriceMasterUpdateResult[] }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile, error: profileError } = await context.supabase
+      .from("profiles")
+      .select("sap_user_id")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const sapUserId = (profile?.sap_user_id ?? "").trim();
+    if (profileError || !sapUserId) throw new Error("Could not determine the signed-in SAP user.");
 
     const { data: cfgCandidates } = await supabaseAdmin
       .from("sap_api_configs")
@@ -345,8 +353,8 @@ export const updatePriceMaster = createServerFn({ method: "POST" })
     const results: PriceMasterUpdateResult[] = [];
 
     for (const row of data.rows) {
-      const payloadData = buildUpdateData(row as Record<string, unknown>);
-      const inputs = { update: { data: payloadData } };
+      const inputs = buildPriceMasterUpdatePayload(row as Record<string, unknown>, sapUserId);
+      const payloadData = inputs.update.data;
       const ref =
         [payloadData.KUNNR, payloadData.MATNR].filter((v) => String(v).trim()).join(" / ") ||
         String(payloadData.WERKS ?? "—");

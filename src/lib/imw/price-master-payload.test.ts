@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { buildPriceMasterFetchPayload, buildUpdateData } from "./price-master-payload";
+import { buildPriceMasterFetchPayload, buildPriceMasterUpdatePayload, buildUpdateData } from "./price-master-payload";
+
+describe("Price Master Update signed-in SAP user", () => {
+  it("adds the authenticated ID outside the unchanged data fields", () => {
+    const row = { WERKS: "3605", PRICE: "25,000.00", user_name: "ROW_USER", MF_VALID_FROM: "0000-00-00" };
+    expect(buildPriceMasterUpdatePayload(row, " LOGIN_A ")).toEqual({ update: {
+      user_name: "LOGIN_A", data: buildUpdateData(row),
+    } });
+    expect(buildPriceMasterUpdatePayload(row, "LOGIN_B").update.user_name).toBe("LOGIN_B");
+    expect(row.user_name).toBe("ROW_USER");
+  });
+
+  it("rejects a missing SAP login ID", () => {
+    expect(() => buildPriceMasterUpdatePayload({}, " ")).toThrow("Could not determine the signed-in SAP user.");
+  });
+});
 
 describe("Price Master Execute signed-in SAP user", () => {
   it("adds the signed-in ID in Display while preserving existing fields", () => {

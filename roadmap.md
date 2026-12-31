@@ -7,6 +7,8 @@
 - [ ] Signed-in browser verification with simulated SAP responses — blocked: the test mock decodes as undefined; no real SAP Update/Approve/Reject was sent.
 # Task roadmap
 
+- [x] Send the authenticated SAP user ID as update.user_name in every Price Master Update request; only that live SAP mapping changed. Both scripts regenerated and full diff reviewed: they also capture pre-existing imported Price Master Execute/Update mappings. All 49 focused tests pass, including two users and two rows through direct/raw transport and missing/failed profile lookup; build OK. No real SAP Update sent; Quality/Production still need app deployment and settings sync.
+
 - [x] Add signed-in SAP user_id to Price Master Update Execute in Display/Update; preserve all existing fields, verify the seventh request mapping and regenerate matching scripts with only that mapping/count diff. All 41 focused tests pass, including actual handler requests with mocked direct/raw middleware transport; build OK and code review clean. No live SAP request sent; Quality/Production still require application deployment and settings sync.
 
 - [x] Left-align Average Selling Rate Approvals AVG_RATE header and all rows with singleLine and 180px minimum width. Reverified on 2026-12-30: current presentation already satisfies the request, so no redundant app edits. Read-only Execute for plant 3601 returned one live row, aligned correctly at 1280px and 1154px. All 30 fixture rows, including decimals, commas and a long value, pass across two page-sized sets at 1280px, 1154px and 390px; four shared-table tests pass. No Approve/Reject submitted; published-site version not checked.

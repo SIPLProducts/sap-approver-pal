@@ -50,3 +50,9 @@ export function buildUpdateData(row: Record<string, unknown>) {
   }
   return out;
 }
+
+export function buildPriceMasterUpdatePayload(row: Record<string, unknown>, sapUserId: string) {
+  const userName = sapUserId.trim();
+  if (!userName) throw new Error("Could not determine the signed-in SAP user.");
+  return { update: { user_name: userName, data: buildUpdateData(row) } };
+}
